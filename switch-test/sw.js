@@ -1,5 +1,5 @@
 /* Offline helper for the test page. Same logic as a typical saved-app helper. */
-const VERSION = 't1';
+const VERSION = 't2';
 const APP_FILES = [
   './',
   'index.html',
