@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Review · Lapland Lake</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .review-list { display: grid; gap: 16px; }
+    .review-card { padding: 0; overflow: hidden; transition: opacity .2s; }
+    .review-card .pic { position: relative; background: var(--line); aspect-ratio: 4 / 3; }
+    .review-card img { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+    .review-card .stamp { position: absolute; inset: 0; display: none; place-items: center; font-size: 30px; font-weight: 800; color: #fff; }
+    .review-card.approved .stamp { display: grid; background: rgba(11,110,118,.75); }
+    .review-card.deleted .stamp { display: grid; background: rgba(60,60,60,.8); }
+    .review-card .info { padding: 10px 14px 14px; }
+    .review-card .meta { margin: 0 0 10px; }
+    .review-card .actions { display: flex; gap: 10px; }
+    .review-card .actions button { flex: 1; min-height: 52px; border: 0; border-radius: 12px; font: inherit; font-size: 18px; font-weight: 700; color: #fff; cursor: pointer; }
+    .approve { background: var(--brand); }
+    .delete { background: #9b2c2c; }
+    .undo { background: #fff !important; color: var(--ink) !important; border: 2px solid var(--line) !important; }
+    .review-card.busy { opacity: .6; pointer-events: none; }
+    .review-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .review-top .btn { width: auto; min-height: 48px; font-size: 16px; padding: 8px 16px; }
+    .comment-card .info { padding: 14px; }
+    .comment-text { font-size: 18px; margin: 0 0 8px; white-space: pre-wrap; }
+    .comment-who { font-weight: 700; margin: 0 0 2px; }
+    .comment-card.approved .comment-text, .comment-card.hidden-c .comment-text { opacity: .55; }
+    .comment-state { font-weight: 800; margin: 0 0 10px; display: none; }
+    .comment-card.approved .comment-state, .comment-card.hidden-c .comment-state { display: block; }
+    .review-head { margin: 26px 0 10px; }
+  </style>
+</head>
+<body>
+  <!-- Staff only. Opened from the guest photo email (scripts/photo-inbox.gs).
+       Approve / Delete happen right here; each photo just gets marked, with Undo. -->
+  <header class="topbar">
+    <a href="./" class="brand" aria-label="Lapland Lake home">
+      <img class="logo-wide" src="images/logo-wide.svg" alt="Lapland Lake" width="220" height="45">
+    </a>
+  </header>
+  <main id="view">
+    <h1>Photo &amp; Comment Review</h1>
+    <div id="result"><p class="meta">Loading photos…</p></div>
+  </main>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const query = new URLSearchParams(location.search);
+    const key = query.get('key');
+    const box = document.getElementById('result');
+    let inbox = '';
+    const ask = async (params) => (await fetch(`${inbox}?${new URLSearchParams({ key, json: '1', ...params })}`)).json();
+
+    (async () => {
+      try {
+        inbox = (await (await fetch('content/photos.json', { cache: 'no-cache' })).json()).uploadUrl;
+        // Older emails link straight to one action; keep those working
+        if (query.get('action')) {
+          const reply = await ask({ action: query.get('action'), ids: query.get('ids') || '' });
+          box.innerHTML = `<div class="card"><p style="font-size:22px;font-weight:700;margin:0">${esc(reply.message || 'Done.')}</p></div>`;
+          return;
+        }
+        const { photos, comments = [] } = await ask({ waiting: '1' });
+        if (!photos) throw new Error('bad key');
+        if (!photos.length && !comments.length) { box.innerHTML = '<div class="card"><p style="font-size:20px;margin:0">✓ All caught up. No photos or comments waiting.</p></div>'; return; }
+        box.innerHTML = `
+          ${comments.length ? `
+            <h2 class="review-head">Comments</h2>
+            <p class="meta">Typos? Fix them in the "Lapland Lake Guest Comments" Sheet in your Drive before approving.</p>
+            <div class="review-list">${comments.map((c) => `
+              <div class="card review-card comment-card" data-cid="${esc(c.id)}">
+                <div class="info">
+                  <p class="comment-state"></p>
+                  <p class="comment-text">${esc(c.comment)}</p>
+                  <p class="comment-who">${esc(c.name)}${c.hometown ? ', ' + esc(c.hometown) : ''}</p>
+                  <p class="meta">${esc(c.sent)}</p>
+                  <div class="actions"></div>
+                </div>
+              </div>`).join('')}</div>` : ''}
+          ${photos.length ? `
+          ${comments.length ? '<h2 class="review-head">Photos</h2>' : ''}
+          <div class="review-top"><p class="meta" style="margin:0" id="left"></p>
+            <button type="button" class="btn btn-secondary" id="approve-rest">Approve all the rest</button></div>
+          <div class="review-list">${photos.map((ph) => `
+            <div class="card review-card photo-card" data-id="${esc(ph.id)}">
+              <div class="pic"><img alt="Guest photo" hidden><div class="stamp"></div></div>
+              <div class="info">
+                <p class="meta">${esc(ph.sent)}${ph.credit ? ' · ' + esc(ph.credit) : ''}</p>
+                <div class="actions"></div>
+              </div>
+            </div>`).join('')}</div>` : ''}`;
+        // ----- Comments: Approve / Hide, with Undo -----
+        box.querySelectorAll('.comment-card').forEach((card) => {
+          const setC = (state) => {
+            card.classList.remove('approved', 'hidden-c');
+            if (state) card.classList.add(state);
+            card.querySelector('.comment-state').textContent = state === 'approved' ? '✓ Approved, it\'s public now' : state === 'hidden-c' ? 'Hidden (kept in the Sheet)' : '';
+            card.querySelector('.actions').innerHTML = state
+              ? '<button type="button" class="undo" data-c="restore">Undo</button>'
+              : '<button type="button" class="approve" data-c="approve">✓ Approve</button><button type="button" class="delete" data-c="hide">✗ Hide</button>';
+          };
+          setC('');
+          card.addEventListener('click', async (e) => {
+            const b = e.target.closest('button[data-c]');
+            if (!b) return;
+            card.classList.add('busy');
+            try {
+              const reply = await ask({ commentAction: b.dataset.c, ids: card.dataset.cid });
+              if (!/Approved|Hidden|Waiting|Already/.test(reply.message || '')) throw new Error(reply.message);
+              setC(b.dataset.c === 'approve' ? 'approved' : b.dataset.c === 'hide' ? 'hidden-c' : '');
+            } catch { alert('That didn’t go through. Check your connection and try again.'); }
+            card.classList.remove('busy');
+          });
+        });
+        if (!photos.length) return;
+        const cards = [...box.querySelectorAll('.photo-card')];
+        const setState = (card, state) => {
+          card.classList.remove('approved', 'deleted');
+          if (state) card.classList.add(state);
+          card.querySelector('.stamp').textContent = state === 'approved' ? '✓ Approved' : state === 'deleted' ? 'Deleted' : '';
+          card.querySelector('.actions').innerHTML = state
+            ? '<button type="button" class="undo" data-do="restore">Undo</button>'
+            : '<button type="button" class="approve" data-do="approve">✓ Approve</button><button type="button" class="delete" data-do="delete">✗ Delete</button>';
+          const left = cards.filter((c) => !c.classList.contains('approved') && !c.classList.contains('deleted')).length;
+          document.getElementById('left').textContent = left ? `${left} left to review` : '✓ All done! You can close this page.';
+          document.getElementById('approve-rest').hidden = !left;
+        };
+        const act = async (card, action) => {
+          card.classList.add('busy');
+          try {
+            const reply = await ask({ action, ids: card.dataset.id });
+            if (!/Approved|Deleted|Moved|Already|Nothing/.test(reply.message || '')) throw new Error(reply.message);
+            setState(card, action === 'approve' ? 'approved' : action === 'delete' ? 'deleted' : '');
+          } catch { alert('That didn’t go through. Check your connection and try again.'); }
+          card.classList.remove('busy');
+        };
+        cards.forEach((card) => {
+          setState(card, '');
+          card.addEventListener('click', (e) => { const b = e.target.closest('button[data-do]'); if (b) act(card, b.dataset.do); });
+        });
+        document.getElementById('approve-rest').addEventListener('click', async () => {
+          const rest = cards.filter((c) => !c.classList.contains('approved') && !c.classList.contains('deleted'));
+          rest.forEach((c) => c.classList.add('busy'));
+          try {
+            await ask({ action: 'approve', ids: rest.map((c) => c.dataset.id).join(',') });
+            rest.forEach((c) => setState(c, 'approved'));
+          } catch { alert('That didn’t go through. Check your connection and try again.'); }
+          rest.forEach((c) => c.classList.remove('busy'));
+        });
+        // Load the photos a few at a time
+        const queue = [...cards];
+        const load = async () => { while (queue.length) { const card = queue.shift();
+          try { const { img } = await ask({ photo: card.dataset.id }); if (img) { const el = card.querySelector('img'); el.src = img; el.hidden = false; } } catch {} } };
+        load(); load(); load();
+      } catch {
+        box.innerHTML = '<div class="notice">Sorry, the photos didn’t load. Open this page from the newest photo email, and check your connection.</div>';
+      }
+    })();
+  </script>
+</body>
+</html>
