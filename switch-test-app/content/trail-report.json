@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-17T16:27:28.463Z",
+  "updated": "2026-01-01T00:00:00.000Z",
   "stale": false,
   "source": "https://laplandlake.com/trails-and-conditions/",
-  "reportDate": "December 17, 2026",
-  "status": "Trails closed",
-  "hours": "Normal Trail hours Weekends & Holidays 9am – 4:30pm & non-holiday Mon-Fri 10am- 4:30pm.",
+  "reportDate": "TEST",
+  "status": "TEST: an old report, waiting for the robot",
+  "hours": "Normal Trail hours Weekends & Holidays 9am \u2013 4:30pm & non-holiday Mon-Fri 10am- 4:30pm.",
   "stats": [
     {
       "label": "Daytime High",
@@ -12,7 +12,7 @@
     },
     {
       "label": "New Snow",
-      "value": "2″"
+      "value": "2\u2033"
     },
     {
       "label": "Total Km Open",
@@ -53,13 +53,13 @@
   ],
   "notes": [
     {
-      "text": "December 17 – It looks like winter!!! Depending on where you measure, snow yesterday was 1″ to 3″ we are calling it 2″ for our stats. Falling on warm wet ground this is not enough for skiing yet. Last night was the first night of snow making on Lake Trail, and the forecast looks like we can continue this over the next few days. The long range forecast suggests another warmup with rain next week Wednesday and Thursday but otherwise the outlook is good."
+      "text": "December 17 \u2013 It looks like winter!!! Depending on where you measure, snow yesterday was 1\u2033 to 3\u2033 we are calling it 2\u2033 for our stats. Falling on warm wet ground this is not enough for skiing yet. Last night was the first night of snow making on Lake Trail, and the forecast looks like we can continue this over the next few days. The long range forecast suggests another warmup with rain next week Wednesday and Thursday but otherwise the outlook is good."
     },
     {
-      "text": "We don’t have an exact date yet, but between natural snow and man made snow we expect to have some skiing soon. Check back for updates, and PJs inside out!."
+      "text": "We don\u2019t have an exact date yet, but between natural snow and man made snow we expect to have some skiing soon. Check back for updates, and PJs inside out!."
     },
     {
-      "text": "Stats for the 2025-26 season: First ski day was November 30, last ski day was April 1. Total of 116 ski days, 103″ snow."
+      "text": "Stats for the 2025-26 season: First ski day was November 30, last ski day was April 1. Total of 116 ski days, 103\u2033 snow."
     },
     {
       "text": "Season passes for the 2026-27 winter season are on sale now. Download form here to mail with your check.",
@@ -71,7 +71,7 @@
       ]
     },
     {
-      "text": "Ski Shop hours: until we open for skiing, the ski shop will be open Saturday 10 – 3, Sunday 12 – 3, and weekdays by appointment."
+      "text": "Ski Shop hours: until we open for skiing, the ski shop will be open Saturday 10 \u2013 3, Sunday 12 \u2013 3, and weekdays by appointment."
     },
     {
       "text": "Visit us on Facebook and Instragram for recent photos."
