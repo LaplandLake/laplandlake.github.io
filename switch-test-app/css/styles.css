@@ -1,0 +1,561 @@
+/* ==========================================================
+   LAPLAND LAKE BRAND COLORS (taken from the official logo)
+   To change a color everywhere in the app, change it here.
+   ========================================================== */
+:root {
+  --brand:        #0b6e76;  /* Lapland Lake teal: mountains and lettering */
+  --brand-dark:   #08535a;
+  --accent:       #fdb913;  /* logo sun yellow: Buy Tickets button */
+  --accent-dark:  #e3a300;
+  --accent-ink:   #0d2f33;  /* text on the yellow button */
+  --lake:         #88d3f3;  /* logo lake blue */
+  --link:         #0b6e76;
+  --snow:         #f3f8f9;  /* page background */
+  --card:         #ffffff;
+  --ink:          #0f2426;  /* main text: near-black for sunlight readability */
+  --ink-soft:     #3b5357;
+  --line:         #d3e2e4;
+  --warn-bg:      #fff4d6;
+  --warn-ink:     #6b4a00;
+
+  --radius: 16px;
+  --tap: 64px;              /* minimum height for buttons (big, glove-friendly) */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--snow);
+  min-height: 100vh;
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: calc(env(safe-area-inset-top) + 6px) 16px 6px;
+  background: #fff;
+  border-bottom: 4px solid var(--lake);
+}
+.topbar a { text-decoration: none; }
+.brand { display: flex; align-items: center; }
+.brand img { display: block; height: 38px; width: auto; }
+.brand .logo-mark { display: none; }
+.back {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 0 14px 0 6px;
+  margin-right: auto;
+  border-radius: 12px;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+}
+.back svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.back[hidden] { display: none; }
+/* On inner screens, show just the picture part of the logo next to the Home button */
+.back:not([hidden]) + .brand .logo-wide { display: none; }
+.back:not([hidden]) + .brand .logo-mark { display: block; height: 40px; }
+
+/* ---------- Page layout ---------- */
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 12px 16px calc(env(safe-area-inset-bottom) + 32px);
+  outline: none;
+}
+h1 { font-size: 28px; line-height: 1.2; margin: 8px 0 16px; }
+h2 { font-size: 22px; line-height: 1.25; margin: 24px 0 8px; }
+p  { margin: 0 0 12px; }
+
+.welcome { margin: 0 0 14px; text-align: center; }
+.welcome h1 { font-size: 25px; margin: 0 0 2px; }
+.welcome p { color: var(--ink-soft); margin: 0; font-size: 16px; }
+
+/* ---------- Home screen buttons ---------- */
+.tiles { display: grid; gap: 9px; }
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 68px;
+  padding: 9px 12px 9px 14px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 2px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease;
+}
+.tile:active { transform: scale(0.98); }
+.tile small { display: block; font-size: 16px; font-weight: 500; line-height: 1.25; color: var(--ink-soft); }
+.tile .icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--brand);
+}
+.tile .icon svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tile .chev { flex: none; margin-left: auto; width: 22px; height: 22px; fill: none; stroke: var(--ink-soft); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The Buy Tickets tile stands out */
+.tile.primary { background: var(--accent); border-color: var(--accent-dark); color: var(--accent-ink); min-height: 96px; font-size: 22px; }
+.tile.primary small { color: var(--accent-ink); }
+.tile.primary .icon { background: var(--brand); }
+.tile.primary .chev { stroke: var(--accent-ink); }
+
+/* ---------- Generic content ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+.meta { font-size: 15px; color: var(--ink-soft); }
+
+.notice {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.placeholder {
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 28px 18px;
+  text-align: center;
+  color: var(--ink-soft);
+  background: #fafcfb;
+  margin-bottom: 16px;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 14px 20px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:active { background: var(--accent-dark); }
+.btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Soup */
+.soup {
+  background: var(--brand);
+  color: #fff;
+  border: 0;
+}
+.soup .label { font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; opacity: 0.85; }
+.soup .name { font-size: 26px; font-weight: 800; line-height: 1.2; margin: 4px 0 6px; }
+.soup .meta { color: rgba(255,255,255,0.85); }
+
+/* Menu */
+.menu-section { margin-bottom: 8px; }
+.menu-item { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.menu-item:last-child { border-bottom: 0; }
+.menu-item .name { font-weight: 700; }
+.menu-item .desc { font-size: 15px; color: var(--ink-soft); }
+.menu-item .price { font-weight: 700; white-space: nowrap; }
+
+/* Trail report */
+.report-text { white-space: pre-line; }
+
+/* Focus outlines for keyboard / accessibility */
+a:focus-visible, button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+main a:not(.btn):not(.tile) { color: var(--link); font-weight: 600; }
+
+/* Trail conditions */
+.status .status-line { font-size: 26px; font-weight: 800; line-height: 1.2; margin-bottom: 4px; }
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.stats div {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.stats dt { font-size: 14px; color: var(--ink-soft); }
+.stats dd { margin: 0; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.notes p:last-child { margin-bottom: 0; }
+
+/* ---------- Trail map ---------- */
+:root {
+  --easiest:        #12894a;  /* green circle */
+  --more-difficult: #1660c4;  /* blue square */
+  --most-difficult: #111111;  /* black diamond */
+}
+.sym { display: inline-block; flex: none; width: 16px; height: 16px; background: currentColor; }
+.sym-easiest        { color: var(--easiest); border-radius: 50%; }
+.sym-more-difficult { color: var(--more-difficult); }
+.sym-most-difficult { color: var(--most-difficult); width: 13px; height: 13px; margin: 1.5px; transform: rotate(45deg); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 12px; }
+.diff { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; }
+
+.map-frame {
+  position: relative;
+  overflow: hidden;
+  margin: 0 -16px 16px;         /* full phone width */
+  background: #fff;
+  border-block: 1px solid var(--line);
+  touch-action: none;
+  scroll-margin-top: 90px;      /* stay below the top bar when scrolled to */
+}
+.map-canvas { position: relative; width: 100%; --inv: 1; }
+.map-canvas img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+.pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+  transform: translate(-50%, -50%) scale(var(--inv));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pin::before { content: ""; position: absolute; inset: -9px; }  /* bigger invisible tap area */
+.pin .sym { width: 15px; height: 15px; }
+.pin .sym-most-difficult { width: 11px; height: 11px; }
+.pin-place .place-icon { width: 18px; height: 18px; font-size: 13px; }
+.pin-place .place-icon svg { width: 14px; height: 14px; }
+.pin.active { outline: 4px solid var(--accent); outline-offset: 1px; z-index: 2; }
+.pin-place { background: var(--brand); border-color: #fff; }
+
+.place-icon { display: grid; place-items: center; width: 22px; height: 22px; color: #fff; font-size: 16px; line-height: 1; }
+.place-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.place-icon.small { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); flex: none; }
+
+.map-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: -6px 0 18px;
+}
+.map-controls button {
+  min-width: 48px;
+  height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+}
+.map-controls button[data-zoom="reset"] { font-size: 16px; }
+
+/* Details card that slides up from the bottom when a trail is tapped */
+.info-card {
+  position: fixed;
+  z-index: 20;
+  left: 12px;
+  right: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  max-width: 616px;
+  margin: 0 auto;
+  padding: 16px 56px 16px 18px;
+  background: var(--card);
+  border: 2px solid var(--brand);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+}
+.info-card p { margin: 8px 0 0; }
+.info-name { font-size: 24px; font-weight: 800; line-height: 1.2; margin-top: 6px; }
+.info-meaning { color: var(--ink-soft); font-style: italic; }
+.info-length { font-size: 20px; font-weight: 700; margin-top: 4px; }
+.info-length small { font-size: 15px; font-weight: 500; color: var(--ink-soft); }
+.info-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--snow);
+  cursor: pointer;
+}
+.info-close svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+
+#view.has-info { padding-bottom: 240px; }  /* room for the details card */
+
+/* Trail list under the map */
+.list-head { margin-top: 20px; }
+.list-head .diff { font-size: 20px; }
+.list-head .sym { width: 20px; height: 20px; }
+.list-head .sym-most-difficult { width: 16px; height: 16px; margin: 2px; }
+.trail-list { list-style: none; margin: 0 0 8px; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.trail-list li + li { border-top: 1px solid var(--line); }
+.trail-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+button.trail-row { cursor: pointer; }
+.trail-name { flex: 1; min-width: 0; font-weight: 700; }
+.trail-name small { display: block; font-weight: 500; font-size: 15px; color: var(--ink-soft); }
+.trail-len { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Tip for Samsung Internet users (home screen) */
+.tip { position: relative; margin-top: 20px; padding-right: 56px; }
+.tip p { margin: 6px 0 12px; }
+.tip .meta { margin: 10px 0 0; }
+.tip-close {
+  position: absolute; top: 8px; right: 8px;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: var(--snow); cursor: pointer;
+}
+.tip-close svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.btn-secondary { background: var(--brand); color: #fff; font-size: 18px; min-height: 56px; }
+.btn-secondary:active { background: var(--brand-dark); }
+.title-note { color: var(--brand); }
+
+.cafe-title .title-note { display: block; font-size: 22px; margin-top: 4px; }
+.tip-line { margin: 14px 0 6px; }
+.updated { margin: -4px 0 16px; }
+.section-note { font-size: 16px; font-weight: 500; color: var(--ink-soft); margin-left: 6px; }
+
+/* Website and phone at the bottom of the home screen */
+.home-footer { display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: 10px; font-size: 17px; color: var(--ink-soft); }
+.home-footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--link); font-weight: 600; }
+
+/* ---------- Guest photos ---------- */
+.btn > svg:first-child { width: 26px; height: 26px; }
+.share-note { margin: 10px 0 20px; }
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gallery-item {
+  position: relative; display: block; padding: 0; border: 0; border-radius: 12px;
+  overflow: hidden; background: var(--line); aspect-ratio: 1; cursor: pointer;
+}
+.gallery-item.first { grid-column: 1 / -1; aspect-ratio: 3 / 2; }
+.gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gallery-cap {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 8px;
+  background: linear-gradient(transparent, rgba(0,0,0,.65));
+  color: #fff; font-size: 14px; font-weight: 600; text-align: left;
+}
+.gallery-item.first .gallery-cap { font-size: 16px; }
+.lightbox {
+  position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.96);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+}
+.lightbox img { max-width: 100%; max-height: 80vh; border-radius: 8px; }
+.lightbox p { color: #fff; margin: 12px 0 0; }
+.lightbox-close {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px;
+  width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255,255,255,.15); cursor: pointer;
+}
+.lightbox-close svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
+.share-btn { cursor: pointer; }
+.share-status { padding: 20px; text-align: center; font-size: 20px; font-weight: 700; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); }
+.share-done { padding: 16px; background: var(--card); border: 2px solid var(--brand); border-radius: var(--radius); }
+.share-done strong { font-size: 20px; }
+.share-done p { margin: 8px 0; }
+.tag-form { display: flex; gap: 8px; }
+.tag-form input { flex: 1; min-width: 0; min-height: 56px; padding: 0 14px; font: inherit; font-size: 18px; border: 2px solid var(--line); border-radius: 12px; }
+.tag-form .btn { width: auto; padding: 0 18px; }
+.link-btn { display: block; margin: 12px auto 20px; padding: 12px; background: none; border: 0; color: var(--link); font: inherit; font-size: 17px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.share-btn:focus-within { outline: 3px solid var(--brand); outline-offset: 3px; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Grab & Go days (no one at the café counter) */
+.grab-and-go { background: var(--warn-bg); border: 2px solid var(--accent); color: var(--warn-ink); }
+.grab-and-go .label { font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+.grab-and-go p { margin: 0; color: var(--ink); }
+.grab-note { color: var(--brand); font-weight: 600; }
+
+/* "Add this app to your phone" */
+.install-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 56px; margin-top: 8px; padding: 10px 16px;
+  border: 2px dashed var(--brand); border-radius: var(--radius); background: transparent;
+  color: var(--brand); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer;
+}
+.install-btn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.install-help { margin-top: 10px; }
+.install-help strong { font-size: 19px; }
+.install-help ol { margin: 10px 0 8px; padding-left: 24px; font-size: 18px; }
+.install-help li { margin-bottom: 6px; }
+.install-help .key { display: inline-block; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; }
+
+/* Guest Photos: two ways to share, and the built-in camera */
+.gallery-btn { margin-top: 10px; font-size: 18px; }
+.gallery-btn svg, .share-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.camera { position: fixed; inset: 0; z-index: 60; background: #000; display: flex; flex-direction: column; }
+.camera video, .camera .camera-still { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #000; }
+.camera-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px calc(env(safe-area-inset-bottom) + 20px); }
+.camera-bar[hidden] { display: none; }
+.camera-close, .camera-spacer { width: 56px; height: 56px; }
+.camera-close { border: 0; border-radius: 50%; background: rgba(255,255,255,.15); display: grid; place-items: center; cursor: pointer; }
+.camera-close svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
+.camera-shutter { width: 78px; height: 78px; border-radius: 50%; border: 5px solid #fff; background: #fff; box-shadow: inset 0 0 0 4px #000; cursor: pointer; }
+.camera-shutter:active { transform: scale(.94); }
+.camera-review .btn { flex: 1; }
+.upload-line { margin: 6px 0 10px; font-weight: 600; }
+.upload-line.uploading { color: var(--ink-soft); }
+.upload-line.sent { color: var(--brand); }
+.upload-line.failed { color: #9b2c2c; }
+.upload-line .link-btn { display: inline; margin: 0; padding: 0 4px; font-size: inherit; }
+
+/* Selfie camera, gallery invite, snowflake burst */
+.camera-flip { width: 56px; height: 56px; border: 0; border-radius: 50%; background: rgba(255,255,255,.15); display: grid; place-items: center; cursor: pointer; }
+.camera-flip[hidden] { visibility: hidden; display: grid; }
+.camera-flip svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.camera video.mirror { transform: scaleX(-1); }
+.share-next { margin: 0 0 12px; color: var(--ink); }
+.share-done { position: relative; overflow: hidden; }
+.snow-burst { position: absolute; inset: 0; pointer-events: none; }
+.snow-burst span { position: absolute; top: -30px; color: var(--lake); animation: snowfall 1.9s ease-in forwards; }
+@keyframes snowfall {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(var(--drift), 260px) rotate(200deg); opacity: 0; }
+}
+.camera-shutter:disabled { opacity: .6; }
+
+/* Trail Map: live Trailforks map */
+.live-map { border-radius: var(--radius); overflow: hidden; border: 2px solid var(--line); background: var(--card); }
+.live-map iframe { display: block; width: 100%; height: 420px; border: 0; }
+.live-credit { margin: 6px 0 4px; font-size: 14px; color: var(--ink-soft); }
+.track-btn { margin-top: 10px; }
+.map-switch { display: flex; gap: 8px; margin-bottom: 10px; }
+.map-switch-btn { flex: 1; min-height: 52px; border: 2px solid var(--brand); border-radius: 12px; background: var(--card); color: var(--brand); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+.map-switch-btn[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.status-legend { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 10px 0 4px; padding: 0; font-size: 16px; }
+.status-legend li { display: flex; align-items: center; gap: 8px; }
+.status-legend .swatch { flex: none; width: 26px; height: 6px; border-radius: 3px; }
+.style-switch .map-switch-btn { min-height: 44px; font-size: 16px; }
+.status-legend[hidden] { display: none; }
+.status-legend .sym { flex: none; }
+.hours-line { margin: 16px 0 0; }
+.lodging-title { margin-top: 28px; }
+.footer-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.footer-address { text-align: center; line-height: 1.35; padding: 6px 4px !important; }
+.price-note { margin: 10px 0 0; font-weight: 600; }
+.included-list { margin: 0; padding-left: 22px; }
+.included-list li { padding: 6px 0; }
+.lodging-photos { display: grid; gap: 10px; margin: 16px 0 0; }
+.lodging-photos figure { margin: 0; }
+.lodging-photos img { display: block; width: 100%; border-radius: var(--radius); }
+.lodging-photos figcaption { font-size: 15px; color: var(--ink-soft); margin-top: 4px; }
+.lightbox img { transition: transform .15s; touch-action: pan-y; }
+.good-to-know { margin-top: 18px; }
+.more-link { margin: 10px 0 0; }
+.more-link a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; color: var(--link); }
+.more-link svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.share-app-btn { margin-top: 10px; }
+.share-card { background: #fff; border-radius: var(--radius); padding: 22px 20px; text-align: center; width: min(340px, 100%); }
+.share-card h2 { margin: 0 0 4px; }
+.share-card p { color: var(--ink); margin: 0 0 12px; }
+.share-card img { display: block; width: 260px; height: 260px; max-width: 100%; margin: 0 auto 14px; }
+.share-card .btn { width: 100%; }
+.share-card .meta { color: var(--ink-soft); word-break: break-all; margin: 0; }
+.price-grid { display: flex; gap: 14px; text-align: center; }
+.price-grid .desc { font-size: 14px; white-space: nowrap; }
+/* Photo viewer arrows: shown on computers (mouse), swipe on phones */
+.lightbox-nav { display: none; position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border: 0; border-radius: 50%; background: rgba(255,255,255,.18); cursor: pointer; place-items: center; }
+.lightbox-nav svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.lightbox-nav.prev { left: 12px; } .lightbox-nav.prev svg { transform: scaleX(-1); }
+.lightbox-nav.next { right: 12px; }
+.lightbox-nav:focus-visible { display: grid; outline: 3px solid #fff; }
+@media (hover: hover) and (pointer: fine) { .lightbox-nav { display: grid; } }
+.event-link { display: inline-flex; align-items: center; gap: 4px; align-self: center; font-weight: 700; color: var(--link); white-space: nowrap; min-height: 44px; }
+.event-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.program { margin-bottom: 14px; }
+.program .menu-item { border-bottom: 0; padding-bottom: 4px; }
+.program-facts { margin: 0 0 12px; padding-left: 20px; color: var(--ink-soft); }
+.program-facts li { padding: 2px 0; }
+.program-btn { margin: 0; }
+.book-ahead { margin: 12px 0 4px; font-weight: 600; }
+.event-note { color: var(--ink); font-weight: 600; }
+.rental-ages { margin: -4px 0 10px; }
+.rental-intro { margin: -2px 0 8px; }
+.nowrap { white-space: nowrap; }
+.install-help .key-pic { padding: 2px 5px; line-height: 0; vertical-align: -6px; background: #fff; }
+.install-help .key-pic svg { width: 22px; height: 22px; fill: none; stroke: #0a84ff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.install-help li { margin-bottom: 8px; line-height: 1.6; }
+.title-subnote { margin: -6px 0 16px; color: var(--ink-soft); font-size: 16px; }
+.privacy h2 { font-size: 19px; margin: 18px 0 4px; }
+.privacy h2:first-child { margin-top: 0; }
+.privacy p { margin: 0; }
+/* Skier comments (Trail Conditions) */
+.comment-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.comment { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.comment-text { margin: 0 0 6px; white-space: pre-wrap; }
+.comment-who { margin: 0; font-size: 16px; }
+.comment-form label { display: block; font-weight: 700; margin: 12px 0 4px; }
+.comment-form label:first-child { margin-top: 0; }
+.comment-form textarea, .comment-form input:not(.visually-hidden) { width: 100%; box-sizing: border-box; padding: 12px; font: inherit; font-size: 17px; border: 2px solid var(--line); border-radius: 10px; background: #fff; }
+.comment-form .btn { margin-top: 8px; }
+.comment-status { margin: 10px 0 0; font-weight: 600; }
+.comment-thanks { font-size: 18px; }
+.comments .more-comments { margin: 0 auto 14px; }
+.map-part { margin-top: 30px; }
+h1 + .map-part { margin-top: 8px; }
+.map-part-note { margin: 0 0 12px; }
+.live-open { margin: 8px 0 0; }
+.live-open-link { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--link); min-height: 44px; }
+.live-open-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }

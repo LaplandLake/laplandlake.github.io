@@ -1,0 +1,25 @@
+{
+  "uploadUrl": "",
+  "photos": [
+    {
+      "src": "images/guest-photos/sample-3.webp",
+      "date": "",
+      "by": "Lapland Lake"
+    },
+    {
+      "src": "images/guest-photos/sample-2.webp",
+      "date": "",
+      "by": "Lapland Lake"
+    },
+    {
+      "src": "images/guest-photos/sample-4.webp",
+      "date": "",
+      "by": "Lapland Lake"
+    },
+    {
+      "src": "images/guest-photos/sample-1.webp",
+      "date": "",
+      "by": "Lapland Lake"
+    }
+  ]
+}
