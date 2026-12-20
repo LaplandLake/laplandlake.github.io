@@ -479,7 +479,7 @@ async function renderConditions(view) {
   view.innerHTML = `<h1>Trail Conditions</h1>${loading}`;
   try {
     const [report, settings, events] = await Promise.all([loadContent('trail-report.json'), loadContent('settings.json'), loadSaved('events.json').catch(() => null)]);
-    // "Last updated" is when the report on the website last changed (noticed within 30 minutes),
+    // "Last updated" is when the robot noticed the report on the website had changed,
     // not the "Current Date" typed into the report, which doesn't always get changed.
     // Out of date if the last copy from the website failed, or the report hasn't changed in a while.
     const ageHours = (Date.now() - new Date(report.updated)) / 36e5;
@@ -499,7 +499,7 @@ async function renderConditions(view) {
       ${report.hours ? `<p class="meta">${esc(report.hours)}</p>` : ''}
       ${upcomingHtml(events)}
       <section class="menu-section comments" id="comments"></section>
-      ${/^https?:/.test(report.source || '') ? `<p class="meta">From the <a href="${esc(report.source)}" target="_blank" rel="noopener">trail report on our website</a>. Checked for changes every 30 minutes.</p>` : ''}`;
+      ${/^https?:/.test(report.source || '') ? `<p class="meta">From the <a href="${esc(report.source)}" target="_blank" rel="noopener">trail report on our website</a>.</p>` : ''}`;
     setUpComments(view.querySelector('#comments'));
   } catch {
     view.innerHTML = `<h1>Trail Conditions</h1>${errorCard("today's trail report")}`;

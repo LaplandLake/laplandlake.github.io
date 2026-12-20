@@ -1,7 +1,9 @@
 /* Copies the daily trail report from the Lapland Lake website into
    content/trail-report.json, which the app displays.
 
-   Runs automatically on GitHub (see .github/workflows/site.yml).
+   Runs on GitHub in the public site repo (see .github/workflows/trail-report.yml).
+   Three things can start it: a person pressing "Run workflow" (manual), the
+   Google timer (timer), or GitHub's own timer (backup).
    - Only rewrites the file when the report actually changes, so
      "updated" means "when the report last changed".
    - If the website can't give the report right now (no answer, a server
@@ -19,6 +21,14 @@
      possibly out of date, and flags the run "Trail report needs a look"
      (a warning on the run in GitHub's Actions list, and a NEEDS A LOOK
      line in the run's log).
+   - Quiet hours: an automatic run (timer or backup) checks the real Eastern
+     time before every website request, retries included. Outside the
+     allowed hours or season it makes no request. A manual run is never held.
+   - A backup run skips its check when another run really retrieved a valid
+     report in the last hour.
+   - When a check fails, the report file gets a short "problem" note with one
+     word from a fixed list (never anything copied from the website). It is
+     cleared when a check succeeds; "lastProblem" keeps the most recent one.
 
    Settings live in content/settings.json:
      trailReportUrl      the page to read
@@ -28,7 +38,7 @@
      a "Current Date: ..." line, a status line ("Trails closed"),
      "Daytime High: ...", a table of label/value pairs, and notes paragraphs.
 */
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, appendFile } from 'node:fs/promises';
 import * as cheerio from 'cheerio';
 
 const REPORT_FILE = 'content/trail-report.json';
@@ -40,6 +50,32 @@ const heading = (settings.trailReportHeading || 'Current Conditions').toLowerCas
 const EXTRA_ATTEMPTS = 3;   // up to three more tries after the first
 const WAIT_MS = Number(process.env.TRAIL_REPORT_RETRY_WAIT_MS) || 60000;   // one minute apart (the tests shorten this)
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Who started this run. Anything unexpected counts as a person pressing the button.
+const SOURCE = ['timer', 'backup'].includes(process.env.TRAIL_REPORT_SOURCE) ? process.env.TRAIL_REPORT_SOURCE : 'manual';
+
+// The clock. Tests can start it at a chosen moment; it then runs on normally.
+const STARTED = Date.now();
+const TEST_START = process.env.TRAIL_REPORT_TEST_NOW ? Date.parse(process.env.TRAIL_REPORT_TEST_NOW) : NaN;
+const now = () => (Number.isNaN(TEST_START) ? new Date() : new Date(TEST_START + (Date.now() - STARTED)));
+
+// The only words the "problem" note may ever contain.
+export const PROBLEM_KINDS = ['checking-page', 'layout', 'refused', 'page-missing', 'server-error', 'no-answer', 'unknown-page', 'other'];
+
+// Automatic checks: November 1 through March 31, Eastern time.
+//   timer:  5:00 AM up to 8:30 PM        backup: 6:00 AM up to 6:00 PM
+// A person pressing "Run workflow" (manual) is always allowed, any day, any hour.
+export function automaticCheckAllowed(source, when) {
+  if (source !== 'timer' && source !== 'backup') return true;
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', hourCycle: 'h23', month: 'numeric', hour: 'numeric', minute: 'numeric',
+  }).formatToParts(when).map((x) => [x.type, x.value]));
+  const month = Number(parts.month);
+  const minutes = Number(parts.hour) * 60 + Number(parts.minute);
+  if (!(month >= 11 || month <= 3)) return false;
+  const [from, to] = source === 'backup' ? [6 * 60, 18 * 60] : [5 * 60, 20 * 60 + 30];
+  return minutes >= from && minutes < to;
+}
 
 const clean = (s) => s.replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
 const stripColon = (s) => clean(s).replace(/:$/, '').trim();
@@ -68,6 +104,7 @@ export function parseReport(html) {
     // The checking page, or a page we don't recognize: temporary, worth asking again.
     if (kind === 'website') err.layoutChanged = true;
     else err.tryAgain = true;
+    err.kind = kind === 'website' ? 'layout' : kind === 'checking' ? 'checking-page' : 'unknown-page';
     throw err;
   }
   const block = h.closest('.wpb_wrapper').length ? h.closest('.wpb_wrapper') : h.parent();
@@ -109,6 +146,7 @@ export function parseReport(html) {
   if (!report.reportDate && !report.status && !report.stats.length) {
     const err = new Error('Found the heading, but no trail report under it');
     err.layoutChanged = true;
+    err.kind = 'layout';
     throw err;
   }
   return report;
@@ -132,6 +170,7 @@ async function readOnce() {
     });
   } catch (err) {
     err.tryAgain = true;   // no answer, or too slow
+    err.kind = 'no-answer';
     throw err;
   }
   if (!res.ok) {
@@ -142,9 +181,15 @@ async function readOnce() {
     const temporary = res.status >= 500 || res.status === 408 || (res.status === 429 && asked !== null);
     // Anything else (forbidden, not found...) is a "no". So is a requested wait longer than ours.
     err.tryAgain = temporary && (asked === null || asked <= WAIT_MS);
+    err.kind = res.status >= 500 || res.status === 408 ? 'server-error' : (res.status === 404 || res.status === 410) ? 'page-missing' : 'refused';
     throw err;
   }
-  return parseReport(await res.text());
+  const html = await res.text();
+  const parsed = parseReport(html);
+  // When the website says its page last changed (public information on the page itself). Used to measure
+  // how long a change takes to reach the app. Kept only if it is a real date.
+  const stamp = Date.parse((html.match(/<meta[^>]+property=["']article:modified_time["'][^>]+content=["']([^"']+)["']/i) || [])[1] || '');
+  return { parsed, sourceChanged: Number.isNaN(stamp) ? null : new Date(stamp).toISOString() };
 }
 
 // The first try plus up to EXTRA_ATTEMPTS more, WAIT_MS apart.
@@ -156,27 +201,102 @@ async function readWithRetries() {
       if (!err.tryAgain || attempt > EXTRA_ATTEMPTS) throw err;
       console.error(`Attempt ${attempt} of ${EXTRA_ATTEMPTS + 1} failed: ${err.message}. Trying again in ${Math.round(WAIT_MS / 1000)} seconds.`);
       await sleep(WAIT_MS);
+      if (!automaticCheckAllowed(SOURCE, now())) {
+        err.message += ' (stopped asking: the automatic hours ended)';
+        throw err;
+      }
     }
   }
+}
+
+// A date we wrote ourselves, or nothing. Keeps anything unexpected out of the public file.
+const isoOrNull = (v) => (typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? new Date(Date.parse(v)).toISOString() : null);
+const cleanProblem = (p, endKey) => {
+  if (!p || !PROBLEM_KINDS.includes(p.kind)) return null;
+  return endKey ? { kind: p.kind, from: isoOrNull(p.from), to: isoOrNull(p.to) } : { kind: p.kind, since: isoOrNull(p.since) };
+};
+
+// Backup runs only: how many minutes ago did another run REALLY retrieve a valid trail report?
+// Reads GitHub's own record of this robot's recent runs. A run counts only if its marker step
+// "Valid trail report retrieved" succeeded (that step runs only when a valid report was read).
+// Returns null when there was none in the last hour, or when GitHub can't be asked: then the check goes ahead.
+const MARKER_STEP = 'Valid trail report retrieved';
+async function minutesSinceGoodCheck() {
+  const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repo, GITHUB_RUN_ID: self } = process.env;
+  const api = process.env.GITHUB_API_URL || 'https://api.github.com';
+  const workflow = process.env.TRAIL_REPORT_WORKFLOW || 'trail-report.yml';
+  if (!token || !repo) return null;
+  const ask = async (path) => {
+    const res = await fetch(`${api}/repos/${repo}/${path}`, {
+      headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'user-agent': 'LaplandLakeApp/1.0' },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) throw new Error(`GitHub answered with status ${res.status}`);
+    return res.json();
+  };
+  try {
+    const hourAgo = now().getTime() - 60 * 60000;
+    const runs = ((await ask(`actions/workflows/${workflow}/runs?status=completed&per_page=10`)).workflow_runs || [])
+      .filter((r) => String(r.id) !== String(self) && Date.parse(r.updated_at) >= hourAgo)
+      .slice(0, 5);
+    for (const run of runs) {
+      const jobs = (await ask(`actions/runs/${run.id}/jobs`)).jobs || [];
+      for (const job of jobs) {
+        const step = (job.steps || []).find((st) => st.name === MARKER_STEP && st.conclusion === 'success');
+        const at = step ? Date.parse(step.completed_at || job.completed_at || run.updated_at) : NaN;
+        if (at >= hourAgo && at <= now().getTime()) return Math.round((now().getTime() - at) / 60000);
+      }
+    }
+  } catch (err) {
+    console.error(`Could not read the record of recent runs (${err.message}); doing the check.`);
+  }
+  return null;
 }
 
 async function main() {
   let previous = null;
   try { previous = JSON.parse(await readFile(REPORT_FILE, 'utf8')); } catch {}
+  const stamp = () => now().toISOString();
+
+  console.log(`Started by: ${SOURCE}`);
+  if (!automaticCheckAllowed(SOURCE, now())) {
+    console.log('Outside the automatic hours or season: no website request made.');
+    return;
+  }
+  if (SOURCE === 'backup') {
+    const minutes = await minutesSinceGoodCheck();
+    if (minutes !== null) {
+      console.log(`Backup check skipped: another run retrieved a valid trail report ${minutes} minutes ago.`);
+      return;
+    }
+  }
 
   let report;
   try {
-    const parsed = await readWithRetries();
+    const { parsed, sourceChanged } = await readWithRetries();
+    // Tell GitHub this run really retrieved a valid report (the workflow's marker step reads this).
+    if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, 'retrieved=true\n');
 
     const reportContent = (r) => JSON.stringify([r.reportDate, r.status, r.hours, r.stats, r.notes]);
     const sameAsBefore = previous && previous.source === url && reportContent(previous) === reportContent(parsed);
     report = {
-      updated: sameAsBefore ? previous.updated : new Date().toISOString(),
+      updated: sameAsBefore ? previous.updated : stamp(),
       stale: false,
       source: url,
       ...parsed,
     };
+    // When the website's page last changed, noted once per new report.
+    const changedAt = sameAsBefore ? isoOrNull(previous.sourceChanged) : sourceChanged;
+    if (changedAt) report.sourceChanged = changedAt;
+    // The problem note is cleared by this success; the most recent problem stays on record.
+    const was = cleanProblem(previous?.problem);
+    const lastProblem = was ? { kind: was.kind, from: was.since, to: stamp() } : cleanProblem(previous?.lastProblem, 'to');
+    if (lastProblem) report.lastProblem = lastProblem;
+
     console.log(sameAsBefore ? 'Trail report unchanged.' : 'Trail report changed.');
+    if (!sameAsBefore && sourceChanged) {
+      console.log(`Website page last changed ${sourceChanged}; picked up ${Math.round((now().getTime() - Date.parse(sourceChanged)) / 60000)} minutes later.`);
+    }
   } catch (err) {
     console.error(`Could not update the trail report: ${err.message}`);
     if (err.layoutChanged) {
@@ -185,7 +305,15 @@ async function main() {
       console.error('NEEDS A LOOK: the website page loaded, but the trail report was not where the robot expects it. The page layout may have changed.');
     }
     if (!previous) process.exit(1);
-    report = { ...previous, stale: true };
+    // Keep the last good report, mark it possibly out of date, and note the kind of problem:
+    // one word from PROBLEM_KINDS and a time. Nothing from the website's reply goes in.
+    const kind = PROBLEM_KINDS.includes(err.kind) ? err.kind : 'other';
+    const { problem: _old, ...rest } = previous;
+    const was = cleanProblem(previous.problem);
+    report = { ...rest, stale: true };
+    if (was && was.kind !== kind) report.lastProblem = { kind: was.kind, from: was.since, to: stamp() };
+    report.problem = { kind, since: was && was.kind === kind && was.since ? was.since : stamp() };
+    console.log(`Problem noted: ${kind}`);
   }
 
   if (JSON.stringify(report) !== JSON.stringify(previous)) {
