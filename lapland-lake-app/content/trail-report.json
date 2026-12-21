@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-21T12:49:19.320Z",
-  "stale": true,
+  "stale": false,
   "source": "https://laplandlake.com/trails-and-conditions/",
   "reportDate": "December 21, 2026",
   "status": "",
@@ -77,12 +77,8 @@
   ],
   "sourceChanged": "2026-12-21T12:48:39.000Z",
   "lastProblem": {
-    "kind": "checking-page",
-    "from": "2026-12-21T14:07:25.099Z",
-    "to": "2026-12-21T14:09:21.276Z"
-  },
-  "problem": {
     "kind": "server-error",
-    "since": "2026-12-21T14:14:54.524Z"
+    "from": "2026-12-21T14:14:54.524Z",
+    "to": "2026-12-21T14:19:19.196Z"
   }
 }
