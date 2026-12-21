@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-21T14:29:19.214Z",
-  "stale": false,
+  "stale": true,
   "source": "https://laplandlake.com/trails-and-conditions/",
   "reportDate": "December 21, 2026",
   "status": "",
@@ -80,5 +80,9 @@
     "kind": "checking-page",
     "from": "2026-12-21T14:37:32.054Z",
     "to": "2026-12-21T14:39:19.580Z"
+  },
+  "problem": {
+    "kind": "checking-page",
+    "since": "2026-12-21T14:47:29.576Z"
   }
 }
