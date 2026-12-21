@@ -117,8 +117,10 @@ export function parseReport(html) {
     if (!t) return;
     const m = t.match(/^current date:?\s*(.*)$/i);
     if (m) { report.reportDate = m[1]; return; }
-    const pair = t.match(/^([^:]{2,40}):\s*(.*)$/);
-    if (pair) { report.stats.push({ label: pair[1].trim(), value: pair[2].trim() }); return; }
+    // A colon between numbers is part of a time (4:30PM), not the end of a label.
+    const pair = t.replace(/(\d):(\d)/g, '$1\u0000$2').match(/^([^:]{2,40}):\s*(.*)$/);
+    const back = (x) => x.replace(/\u0000/g, ':').trim();
+    if (pair) { report.stats.push({ label: back(pair[1]), value: back(pair[2]) }); return; }
     if (!report.status) report.status = t;
     else report.notes.push({ text: t });
   });
