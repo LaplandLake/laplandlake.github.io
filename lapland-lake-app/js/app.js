@@ -358,9 +358,13 @@ function renderPrivacy(view) {
     <h1>Privacy</h1>
     <div class="card privacy">
       <h2>What we collect</h2>
-      <p>Only what you choose to send in <a href="#/photos">Guest Photos</a>: your photos and, if you add one, a name or social media handle for credit. The app has no accounts, doesn't ask for your email, and doesn't track your location.</p>
-      <p style="margin-top:10px">To improve the app, we count which pages are opened and which buttons are tapped, using a random number instead of anything about you. We also record errors so we can fix them.</p>
-      <p style="margin-top:10px">If you leave a <a href="#/trails">skier comment</a>, your comment, name and hometown are shown in the app and on our website once we approve it.</p>
+      <p>You can use the Lapland Lake app without creating an account. We don't ask for your email address or track your location.</p>
+      <h3>Guest Photos</h3>
+      <p>If you choose to share a photo, we receive the photo and any name or social media handle you choose to provide.</p>
+      <h3>Skier Comments</h3>
+      <p>If you choose to leave a comment, we receive your comment, name and optional hometown. Once approved, these appear in the app and may also appear on our website.</p>
+      <h3>App Usage</h3>
+      <p>We use a randomly generated number to help us understand how people use the app and improve it.</p>
       <h2>What we do with it</h2>
       <p>Photos go to a private Lapland Lake folder. Our staff look at every photo. Approved photos may appear in the app, on our website, in our emails, and on our Instagram, Facebook and Threads, with your credit if you gave one. Photos we don't use are deleted.</p>
       <h2>On your phone</h2>
@@ -448,6 +452,26 @@ async function renderLodging(view) {
 }
 
 // The next few events (content/events.json). Past events drop off on their own.
+// "2027-01-01 17:00" as Lapland (Eastern) time, turned into an exact moment, so a deadline
+// is the same everywhere whatever time zone the guest's phone is set to (winter and summer time).
+function easternTime(text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})$/.exec(String(text || '').trim());
+  if (!m) return NaN;
+  const [y, mo, d, h, mi] = m.slice(1).map(Number);
+  const wall = Date.UTC(y, mo - 1, d, h, mi);
+  const offset = (t) => { // how far Eastern clocks are from UTC at moment t
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23',
+      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+      .formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+    return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute) - t;
+  };
+  let t = wall - offset(wall);
+  t = wall - offset(t); // second pass gets the change-over days right
+  return t;
+}
+// A Sign up link shows until its optional "signUpUntil" (Eastern time); without one it always shows.
+const signUpOpen = (e) => Boolean(e.signUpUrl) && (!e.signUpUntil || Date.now() < easternTime(e.signUpUntil));
+
 function upcomingHtml(data) {
   const today = todayString();
   const next = (data?.events || []).filter((e) => (e.end || e.start) >= today).slice(0, data?.show || 3);
@@ -468,7 +492,7 @@ function upcomingHtml(data) {
             <div class="desc">${esc(when(e))}</div>
             ${e.note ? `<div class="desc event-note">${esc(e.note)}</div>` : ''}
           </div>
-          ${e.signUpUrl ? `<a class="event-link" href="${esc(e.signUpUrl)}" target="_blank" rel="noopener">Sign up ${svg('ext')}</a>` : ''}
+          ${signUpOpen(e) ? `<a class="event-link" href="${esc(e.signUpUrl)}" target="_blank" rel="noopener">Sign up ${svg('ext')}</a>` : ''}
         </div>`).join('')}
       </div>
       ${data.moreUrl ? `<p class="more-link"><a href="${esc(data.moreUrl)}" target="_blank" rel="noopener">More Events ${svg('ext')}</a></p>` : ''}
@@ -859,7 +883,7 @@ const shareButton = () => `
     ${svg('photos')} ${canUseCamera() ? 'Choose from Gallery' : 'Share a Photo'}
     <input type="file" accept="image/*" multiple class="visually-hidden">
   </label>
-  <p class="meta share-note">By sharing, you confirm it's your photo and let Lapland Lake use it in our app, website, emails &amp; social media. <a href="#/privacy">Privacy</a></p>`;
+  <p class="meta share-note">By sharing, you confirm it's your photo, you have permission from those pictured, and Lapland Lake may use it in our app, website, emails and social media. <a href="#/privacy">Privacy</a></p>`;
 
 // Full-screen camera: live view, a shutter button, then Retake or Use Photo.
 // Resolves with the photo, or null if the guest closes it.

@@ -1,15 +1,19 @@
 {
+  "source": "laplandlake.com/events (Winter 2026-27), checked Dec 21, 2026 (page last changed Dec 16). 10K Freestyle Race rescheduled to Jan 3. Ski Orienteering (Dec 19) postponed with no new date: not listed. Past events drop off on their own.",
+  "howTo": "Optional per event: \"signUpUrl\" shows a Sign up link; \"signUpUntil\" (Lapland/Eastern time, like \"2027-01-01 17:00\") hides that link from that moment on. The event itself stays listed until its date has passed.",
   "show": 3,
   "moreUrl": "https://laplandlake.com/events/",
   "events": [
     {
       "start": "2026-12-12",
-      "name": "10K Freestyle Race"
-    },
-    {
-      "start": "2026-12-12",
       "end": "2026-12-13",
       "name": "Early Season Sale"
+    },
+    {
+      "start": "2027-01-03",
+      "name": "10K Freestyle Race",
+      "signUpUrl": "https://www.skireg.com/lapland10k",
+      "signUpUntil": "2027-01-01 17:00"
     },
     {
       "start": "2027-01-05",
