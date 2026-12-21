@@ -221,6 +221,9 @@ const cleanProblem = (p, endKey) => {
 // "Valid trail report retrieved" succeeded (that step runs only when a valid report was read).
 // Returns null when there was none in the last hour, or when GitHub can't be asked: then the check goes ahead.
 const MARKER_STEP = 'Valid trail report retrieved';
+// How long the robot can go without a good report before the app says it may be out of date.
+const STALE_AFTER_MINUTES = 30;
+
 async function minutesSinceGoodCheck() {
   const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repo, GITHUB_RUN_ID: self } = process.env;
   const api = process.env.GITHUB_API_URL || 'https://api.github.com';
@@ -308,11 +311,16 @@ async function main() {
     // Keep the last good report, mark it possibly out of date, and note the kind of problem:
     // one word from PROBLEM_KINDS and a time. Nothing from the website's reply goes in.
     const kind = PROBLEM_KINDS.includes(err.kind) ? err.kind : 'other';
-    const { problem: _old, ...rest } = previous;
+    // Short website hiccups (a few minutes) don't show the warning in the app. It shows only once
+    // the robot has gone more than STALE_AFTER_MINUTES without a good report.
+    const { problem: _old, failingSince: _f, ...rest } = previous;
     const was = cleanProblem(previous.problem);
-    report = { ...rest, stale: true };
+    const failingSince = isoOrNull(previous.failingSince) || (was && was.since) || stamp();
+    const failingMinutes = (now().getTime() - Date.parse(failingSince)) / 60000;
+    report = { ...rest, stale: previous.stale === true || failingMinutes > STALE_AFTER_MINUTES };
     if (was && was.kind !== kind) report.lastProblem = { kind: was.kind, from: was.since, to: stamp() };
     report.problem = { kind, since: was && was.kind === kind && was.since ? was.since : stamp() };
+    report.failingSince = failingSince;
     console.log(`Problem noted: ${kind}`);
   }
 
