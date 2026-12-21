@@ -1,62 +1,63 @@
 {
-  "updated": "2026-12-20T19:36:56.616Z",
+  "updated": "2026-12-21T12:44:22.547Z",
   "stale": false,
   "source": "https://laplandlake.com/trails-and-conditions/",
-  "reportDate": "December 20, 2026",
-  "status": "Trails closed",
+  "reportDate": "December 21, 2026",
+  "status": "",
   "hours": "Normal Trail hours Weekends & Holidays 9am – 4:30pm & non-holiday Mon-Fri 10am- 4:30pm.",
   "stats": [
+    {
+      "label": "Trails open 10AM – 4",
+      "value": "30PM"
+    },
     {
       "label": "Daytime High",
       "value": "35F"
     },
     {
       "label": "New Snow",
-      "value": "Snowing"
+      "value": "3″"
     },
     {
       "label": "Total Km Open",
-      "value": "closed"
+      "value": "15K"
     },
     {
       "label": "Average Depth",
-      "value": ""
+      "value": "see below"
     },
     {
       "label": "Km XC Groomed",
-      "value": "closed"
+      "value": "5K"
     },
     {
       "label": "Surface",
-      "value": ""
+      "value": "see below"
     },
     {
       "label": "Km Trackset",
-      "value": "closed"
+      "value": "0"
     },
     {
       "label": "Snowfall This Season",
-      "value": "2″"
+      "value": "5″"
     },
     {
       "label": "Km Skate Lanes",
-      "value": "closed"
+      "value": "see below"
     },
     {
       "label": "Total Days Open",
-      "value": ""
+      "value": "1"
     },
     {
       "label": "Km Snowshoe",
-      "value": "closed"
+      "value": "10K"
     }
   ],
   "notes": [
     {
-      "text": "December 20 – We may open for limited skiing on Monday, check later for updates. Close to an inch of fresh snow Sunday afternoon, and more predicted overnight. With cold temperatures overnight, we are making progress with snow-making and have a deep base on the first two tenths of a kilometer of Lake Trail. If we are able to open for skiing Monday it may be just the section of Lake Trail with man made snow, or if snowfall overnight is on the high end of the forecast range we may have more trails open.."
-    },
-    {
-      "text": "Check back for updates, and PJs inside out!."
+      "text": "December 21 – Opening Day! Three inches fresh wet snow overnight. Scenery is beautiful, ski conditions are early season. We will have approximately 5K of XC trail open today (Lake Trail, Era Polku, Olavin Uni, and Vasa) with limited grooming. Trails are rolled only, no set tracks. Recommended only for experienced skiers. More updates later this morning."
     },
     {
       "text": "Stats for the 2025-26 season: First ski day was November 30, last ski day was April 1. Total of 116 ski days, 103″ snow."
@@ -71,12 +72,10 @@
       ]
     },
     {
-      "text": "Ski Shop hours: until we open for skiing, the ski shop will be open Saturday 10 – 3, Sunday 12 – 3, and weekdays by appointment."
-    },
-    {
       "text": "Visit us on Facebook and Instragram for recent photos."
     }
   ],
+  "sourceChanged": "2026-12-21T12:39:48.000Z",
   "lastProblem": {
     "kind": "server-error",
     "from": "2026-12-21T12:36:56.326Z",
