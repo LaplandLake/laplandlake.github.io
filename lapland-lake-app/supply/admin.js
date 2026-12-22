@@ -1123,12 +1123,13 @@
   const STATUS_TEXT = { ok: 'Estimate', zero: 'No activity', insufficient: 'Insufficient data', review: 'Needs review' };
   async function renderReports(sub) {
     const box = h('div', null, loading());
-    const tabs = [['weekly', 'This week'], ['history', 'Week by week'], ['supplier', 'Ginsberg’s purchases']];
+    const tabs = [['weekly', 'This week'], ['history', 'Week by week'], ['supplier', 'Ginsberg’s purchases'], ['walmart', 'Walmart']];
     sub = sub || 'weekly';
     shell('reports', h('nav', { class: 'tabs', 'aria-label': 'Reports' }, tabs.map((t) => h('a', { href: '#/admin/reports/' + t[0], 'aria-current': t[0] === sub ? 'page' : null }, t[1]))), box);
     try {
       if (sub === 'history') return await drawHistory(box);
       if (sub === 'supplier') return await drawSupplier(box);
+      if (sub === 'walmart') return await drawWalmart(box);
       await drawWeekly(box, null);
     } catch (err) { replace(box, errBox(err)); }
   }
@@ -1184,6 +1185,39 @@
       h('div', { class: 'card noprint' }, h('div', { class: 'row' },
         h('button', { class: 'btn secondary', type: 'button', onclick: () => download(fname, csvText, 'text/csv') }, 'Download CSV'),
         share, h('button', { class: 'btn secondary', type: 'button', onclick: () => window.print() }, 'Print / save as PDF'), retry), emailMsg));
+  }
+
+  // Walmart food and drink: bought (from the Walmart purchases sheet) vs. counted = what's gone.
+  async function drawWalmart(box) {
+    const r = await aapi('adminWalmartReport');
+    const n = (v) => (v === null || v === undefined ? '—' : String(Math.round(v * 100) / 100));
+    const day = (iso) => (iso ? fmtDateTime(iso) : '—');
+    if (r.problem && !r.rows.length) { replace(box, h('div', { class: 'notice warn' }, r.problem)); return; }
+    const csvText = csv([['Item', 'Bought this season', 'Last count', 'Last counted', 'Gone so far', 'Per week', 'On hand now (estimate)']]
+      .concat(r.rows.map((x) => [x.name, x.bought, x.lastCount ? x.lastCount.units : '', x.lastCount ? x.lastCount.at : '', x.goneSeason === null ? '' : x.goneSeason, x.perWeek === null ? '' : x.perWeek, x.onHandNow])));
+    const detail = (x) => x.periods.length ? h('details', null, h('summary', { class: 'small' }, 'Count by count'),
+      h('table', { class: 'data' },
+        h('thead', null, h('tr', null, ['Count', 'Before', 'Bought', 'Counted', 'Gone'].map((t, i) => h('th', { class: i ? 'num' : null }, t)))),
+        h('tbody', null, x.periods.map((pp) => h('tr', null, h('td', null, day(pp.to)), h('td', { class: 'num' }, n(pp.before)), h('td', { class: 'num' }, n(pp.bought)), h('td', { class: 'num' }, n(pp.counted)), h('td', { class: 'num' }, n(pp.gone)))))))
+      : null;
+    replace(box,
+      h('div', { class: 'card' }, h('h2', null, 'Walmart food & drink'),
+        h('p', null, 'Gone = what was there + what was bought − what you counted. It includes anything sold, taken or thrown out. Counted in single items (a 6-pack is 6).'),
+        r.sheetName ? h('p', { class: 'small muted' }, 'Purchases from: ' + r.sheetName) : null,
+        r.problem ? h('div', { class: 'notice warn small' }, r.problem) : null),
+      h('div', { class: 'card' }, r.rows.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'data' },
+        h('thead', null, h('tr', null, ['Item', 'Bought', 'Last count', 'Gone', 'Per week', 'On hand now'].map((t, i) => h('th', { class: i ? 'num' : null }, t)))),
+        h('tbody', null, r.rows.map((x) => h('tr', null,
+          h('td', null, h('b', null, x.name), x.lastCount ? h('div', { class: 'small muted' }, 'Counted ' + day(x.lastCount.at)) : h('div', { class: 'small muted' }, 'Not counted yet'),
+            x.review ? h('span', { class: 'chip red' }, 'Needs review') : null, detail(x)),
+          h('td', { class: 'num' }, n(x.bought)),
+          h('td', { class: 'num' }, x.lastCount ? n(x.lastCount.units) : '—'),
+          h('td', { class: 'num' }, n(x.goneSeason)),
+          h('td', { class: 'num' }, n(x.perWeek)),
+          h('td', { class: 'num' }, n(x.onHandNow))))))) : h('p', { class: 'muted' }, 'No Walmart food or drink yet.')),
+      h('div', { class: 'card noprint' }, h('div', { class: 'row' },
+        h('button', { class: 'btn secondary', type: 'button', onclick: () => download('walmart-report.csv', csvText, 'text/csv') }, 'Download CSV'),
+        h('button', { class: 'btn secondary', type: 'button', onclick: () => window.print() }, 'Print / save as PDF'))));
   }
 
   async function drawHistory(box) {

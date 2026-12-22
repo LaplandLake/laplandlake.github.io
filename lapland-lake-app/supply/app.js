@@ -259,6 +259,7 @@
     { re: /^(cups|to-go)/i, color: '#7a3d6e', tint: '#f6e9f3', icon: 'cup' },
     { re: /^paper/i, color: '#56616b', tint: '#eef1f3', icon: 'roll' },
     { re: /^(trash|clean)/i, color: '#37505e', tint: '#e7eef1', icon: 'spray' },
+    { re: /^walmart/i, color: '#1d5f9e', tint: '#e6eef7', icon: 'cart' },
   ];
   const OTHER_AREA = { color: '#4a5a5e', tint: '#eef2f3', icon: 'box' };
   Object.assign(ICONS, {
@@ -268,6 +269,7 @@
     box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4V7zM3 7l9 4 9-4M12 11v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
     whisk: '<path d="M12 21v-7M9 14h6M12 14c-4-3-5-8-3-10 1.5-1.5 3.5-1 3 2 0-3 2-3.5 3-2 2 2 1 7-3 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     roll: '<ellipse cx="8" cy="8" rx="4" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3h9c2.2 0 4 2.2 4 5v11H8M8 13v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/>',
+    cart: '<path d="M3 4h2l2.4 11h10.2L20 8H6.3M10 19.5a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0zM18 19.5a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     spray: '<path d="M8 8h6v13H8zM9 8V5h4l3 2M16 4h2M16 7h3M16 10h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   });
   function areaFor(category) {
@@ -472,7 +474,7 @@
         r.totalEl.textContent = 'Total: ' + plural(r.saved.fullCases, 'case', 'cases') + ' (from a count file)';
       } else if (r.totalEl) {
         r.totalEl.textContent = entered
-          ? 'Total: ' + plural(Math.round(full * 100) / 100, 'case', 'cases') + (it.allowLoose && loose ? ' + ' + (Math.round(loose * 100) / 100) + ' ' + (it.looseUnitLabel || 'units') : '')
+          ? 'Total: ' + plural(Math.round(full * 100) / 100, it.walmart ? 'pack' : 'case', it.walmart ? 'packs' : 'cases') + (it.allowLoose && loose ? ' + ' + (Math.round(loose * 100) / 100) + ' ' + (it.walmart ? 'loose' : (it.looseUnitLabel || 'units')) : '')
           : 'Total: not counted yet';
       }
     }
@@ -568,8 +570,10 @@
       const sfx = it.id + '-' + n;
       const box = {};
       const lbl = (t) => (label ? label + ': ' : '') + t;
-      box.full = h('input', { type: 'text', inputmode: 'decimal', id: 'f-' + sfx, autocomplete: 'off', value: saved && saved.fullCases !== null && saved.fullCases !== undefined ? String(saved.fullCases) : '', 'aria-label': lbl('Full cases of ' + it.name) });
-      box.loose = it.allowLoose ? h('input', { type: 'text', inputmode: kind === 'beverage' ? 'numeric' : 'decimal', id: 'l-' + sfx, autocomplete: 'off', value: saved && saved.looseUnits !== null && saved.looseUnits !== undefined ? String(saved.looseUnits) : '', 'aria-label': lbl('Loose ' + (it.looseUnitLabel || 'units') + ' of ' + it.name) }) : null;
+      // Walmart items come in packs (a 6-pack, a 4-pack), not cases.
+      const W = it.walmart ? { full: 'Full packs', loose: 'Loose', one: 'pack' } : { full: 'Full cases', loose: 'Loose ' + (it.looseUnitLabel || 'units'), one: 'case' };
+      box.full = h('input', { type: 'text', inputmode: 'decimal', id: 'f-' + sfx, autocomplete: 'off', value: saved && saved.fullCases !== null && saved.fullCases !== undefined ? String(saved.fullCases) : '', 'aria-label': lbl(W.full + ' of ' + it.name) });
+      box.loose = it.allowLoose ? h('input', { type: 'text', inputmode: kind === 'beverage' ? 'numeric' : 'decimal', id: 'l-' + sfx, autocomplete: 'off', value: saved && saved.looseUnits !== null && saved.looseUnits !== undefined ? String(saved.looseUnits) : '', 'aria-label': lbl(W.loose + ' of ' + it.name) }) : null;
       [box.full, box.loose].forEach((inp) => {
         if (!inp) return;
         inp.addEventListener('input', () => { r.wantClear = false; box.dirty = true; schedule(r); });
@@ -578,12 +582,12 @@
       box.el = h('div', { class: 'count-box' },
         label ? h('div', { class: 'place' }, label) : null,
         h('div', { class: 'qty' + (box.loose ? '' : ' one') },
-          h('div', null, h('label', { for: 'f-' + sfx }, 'Full cases'),
+          h('div', null, h('label', { for: 'f-' + sfx }, W.full),
             h('div', { class: 'stepper' },
-              h('button', { type: 'button', 'aria-label': lbl('One fewer case'), onclick: () => stepper(box.full, -1) }, '−'),
+              h('button', { type: 'button', 'aria-label': lbl('One fewer ' + W.one), onclick: () => stepper(box.full, -1) }, '−'),
               box.full,
-              h('button', { type: 'button', 'aria-label': lbl('One more case'), onclick: () => stepper(box.full, 1) }, '+'))),
-          box.loose ? h('div', null, h('label', { for: 'l-' + sfx }, 'Loose ' + (it.looseUnitLabel || 'units')), box.loose) : null));
+              h('button', { type: 'button', 'aria-label': lbl('One more ' + W.one), onclick: () => stepper(box.full, 1) }, '+'))),
+          box.loose ? h('div', null, h('label', { for: 'l-' + sfx }, W.loose), box.loose) : null));
       return box;
     }
 
@@ -607,6 +611,9 @@
       if (kind === 'beverage') {
         meta.push(it.unitsPerCase + ' ' + (it.looseUnitLabel || 'bottles/cans') + ' per case');
         if (it.type) meta.unshift(it.type.charAt(0).toUpperCase() + it.type.slice(1));
+      } else if (it.walmart) {
+        meta.push(it.allowLoose ? it.unitsPerCase + ' per pack' : 'Count in: packs');
+        if (it.minimumStock !== null && it.minimumStock !== undefined) meta.push('Minimum: ' + it.minimumStock);
       } else {
         meta.push('Count in: ' + (it.countingUnit || 'cases'));
         if (it.allowLoose) meta.push(it.unitsPerCase + ' ' + it.looseUnitLabel + ' per case');
