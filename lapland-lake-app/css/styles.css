@@ -25,12 +25,21 @@
 
 * { box-sizing: border-box; }
 
+/* ---------- Text size follows the guest's phone setting ----------
+   Every font size is written as N * var(--t), where N is the size in pixels at the normal
+   phone text setting. --t is 1/16 of the root text size, so at the normal setting the app
+   looks exactly as it always has, and when a guest makes their phone's text bigger, the root
+   text size grows and every font size grows with it, exactly once.
+   - Android Chrome: <meta name="text-scale" content="scale"> in index.html opts in.
+   - Other browsers: the root stays at 16px; their own text and page zoom still work. */
+:root { --t: calc(1rem / 16); }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
   font-family: var(--font);
-  font-size: 18px;
+  font-size: calc(18 * var(--t));
   line-height: 1.5;
   color: var(--ink);
   background: var(--snow);
@@ -65,7 +74,7 @@ body {
   background: var(--brand);
   color: #fff;
   font-weight: 700;
-  font-size: 18px;
+  font-size: calc(18 * var(--t));
 }
 .back svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .back[hidden] { display: none; }
@@ -80,13 +89,13 @@ main {
   padding: 12px 16px calc(env(safe-area-inset-bottom) + 32px);
   outline: none;
 }
-h1 { font-size: 28px; line-height: 1.2; margin: 8px 0 16px; }
-h2 { font-size: 22px; line-height: 1.25; margin: 24px 0 8px; }
+h1 { font-size: calc(28 * var(--t)); line-height: 1.2; margin: 8px 0 16px; }
+h2 { font-size: calc(22 * var(--t)); line-height: 1.25; margin: 24px 0 8px; }
 p  { margin: 0 0 12px; }
 
 .welcome { margin: 0 0 14px; text-align: center; }
-.welcome h1 { font-size: 25px; margin: 0 0 2px; }
-.welcome p { color: var(--ink-soft); margin: 0; font-size: 16px; }
+.welcome h1 { font-size: calc(25 * var(--t)); margin: 0 0 2px; }
+.welcome p { color: var(--ink-soft); margin: 0; font-size: calc(16 * var(--t)); }
 
 /* ---------- Home screen buttons ---------- */
 .tiles { display: grid; gap: 9px; }
@@ -102,14 +111,14 @@ p  { margin: 0 0 12px; }
   border: 2px solid var(--line);
   color: var(--ink);
   text-decoration: none;
-  font-size: 21px;
+  font-size: calc(21 * var(--t));
   font-weight: 700;
   line-height: 1.2;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.08s ease;
 }
 .tile:active { transform: scale(0.98); }
-.tile small { display: block; font-size: 16px; font-weight: 500; line-height: 1.25; color: var(--ink-soft); }
+.tile small { display: block; font-size: calc(16 * var(--t)); font-weight: 500; line-height: 1.25; color: var(--ink-soft); }
 .tile .icon {
   flex: none;
   display: grid;
@@ -123,7 +132,7 @@ p  { margin: 0 0 12px; }
 .tile .chev { flex: none; margin-left: auto; width: 22px; height: 22px; fill: none; stroke: var(--ink-soft); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* The Buy Tickets tile stands out */
-.tile.primary { background: var(--accent); border-color: var(--accent-dark); color: var(--accent-ink); min-height: 96px; font-size: 22px; }
+.tile.primary { background: var(--accent); border-color: var(--accent-dark); color: var(--accent-ink); min-height: 96px; font-size: calc(22 * var(--t)); }
 .tile.primary small { color: var(--accent-ink); }
 .tile.primary .icon { background: var(--brand); }
 .tile.primary .chev { stroke: var(--accent-ink); }
@@ -136,7 +145,7 @@ p  { margin: 0 0 12px; }
   padding: 16px 18px;
   margin-bottom: 16px;
 }
-.meta { font-size: 15px; color: var(--ink-soft); }
+.meta { font-size: calc(15 * var(--t)); color: var(--ink-soft); }
 
 .notice {
   background: var(--warn-bg);
@@ -144,7 +153,7 @@ p  { margin: 0 0 12px; }
   border-radius: 12px;
   padding: 12px 14px;
   margin-bottom: 16px;
-  font-size: 16px;
+  font-size: calc(16 * var(--t));
   font-weight: 600;
 }
 
@@ -171,7 +180,7 @@ p  { margin: 0 0 12px; }
   background: var(--accent);
   color: var(--accent-ink);
   font: inherit;
-  font-size: 20px;
+  font-size: calc(20 * var(--t));
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
@@ -185,8 +194,8 @@ p  { margin: 0 0 12px; }
   color: #fff;
   border: 0;
 }
-.soup .label { font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; opacity: 0.85; }
-.soup .name { font-size: 26px; font-weight: 800; line-height: 1.2; margin: 4px 0 6px; }
+.soup .label { font-size: calc(14 * var(--t)); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; opacity: 0.85; }
+.soup .name { font-size: calc(26 * var(--t)); font-weight: 800; line-height: 1.2; margin: 4px 0 6px; }
 .soup .meta { color: rgba(255,255,255,0.85); }
 
 /* Menu */
@@ -194,7 +203,7 @@ p  { margin: 0 0 12px; }
 .menu-item { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .menu-item:last-child { border-bottom: 0; }
 .menu-item .name { font-weight: 700; }
-.menu-item .desc { font-size: 15px; color: var(--ink-soft); }
+.menu-item .desc { font-size: calc(15 * var(--t)); color: var(--ink-soft); }
 .menu-item .price { font-weight: 700; white-space: nowrap; }
 
 /* Trail report */
@@ -206,7 +215,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--brand); outline
 main a:not(.btn):not(.tile) { color: var(--link); font-weight: 600; }
 
 /* Trail conditions */
-.status .status-line { font-size: 26px; font-weight: 800; line-height: 1.2; margin-bottom: 4px; }
+.status .status-line { font-size: calc(26 * var(--t)); font-weight: 800; line-height: 1.2; margin-bottom: 4px; }
 .stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -220,8 +229,8 @@ main a:not(.btn):not(.tile) { color: var(--link); font-weight: 600; }
   padding: 10px 12px;
   min-width: 0;
 }
-.stats dt { font-size: 14px; color: var(--ink-soft); }
-.stats dd { margin: 0; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.stats dt { font-size: calc(14 * var(--t)); color: var(--ink-soft); }
+.stats dd { margin: 0; font-size: calc(20 * var(--t)); font-weight: 700; overflow-wrap: anywhere; }
 .notes p:last-child { margin-bottom: 0; }
 
 /* ---------- Trail map ---------- */
@@ -236,7 +245,7 @@ main a:not(.btn):not(.tile) { color: var(--link); font-weight: 600; }
 .sym-most-difficult { color: var(--most-difficult); width: 13px; height: 13px; margin: 1.5px; transform: rotate(45deg); }
 
 .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 12px; }
-.diff { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; }
+.diff { display: inline-flex; align-items: center; gap: 8px; font-size: calc(16 * var(--t)); font-weight: 700; }
 
 .map-frame {
   position: relative;
@@ -268,12 +277,12 @@ main a:not(.btn):not(.tile) { color: var(--link); font-weight: 600; }
 .pin::before { content: ""; position: absolute; inset: -9px; }  /* bigger invisible tap area */
 .pin .sym { width: 15px; height: 15px; }
 .pin .sym-most-difficult { width: 11px; height: 11px; }
-.pin-place .place-icon { width: 18px; height: 18px; font-size: 13px; }
+.pin-place .place-icon { width: 18px; height: 18px; font-size: calc(13 * var(--t)); }
 .pin-place .place-icon svg { width: 14px; height: 14px; }
 .pin.active { outline: 4px solid var(--accent); outline-offset: 1px; z-index: 2; }
 .pin-place { background: var(--brand); border-color: #fff; }
 
-.place-icon { display: grid; place-items: center; width: 22px; height: 22px; color: #fff; font-size: 16px; line-height: 1; }
+.place-icon { display: grid; place-items: center; width: 22px; height: 22px; color: #fff; font-size: calc(16 * var(--t)); line-height: 1; }
 .place-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .place-icon.small { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); flex: none; }
 
@@ -285,18 +294,18 @@ main a:not(.btn):not(.tile) { color: var(--link); font-weight: 600; }
 }
 .map-controls button {
   min-width: 48px;
-  height: 48px;
+  min-height: 48px;
   padding: 0 12px;
   border: 0;
   border-radius: 12px;
   background: var(--brand);
   color: #fff;
   font: inherit;
-  font-size: 24px;
+  font-size: calc(24 * var(--t));
   font-weight: 700;
   box-shadow: 0 1px 4px rgba(0,0,0,0.35);
 }
-.map-controls button[data-zoom="reset"] { font-size: 16px; }
+.map-controls button[data-zoom="reset"] { font-size: calc(16 * var(--t)); }
 
 /* Details card that slides up from the bottom when a trail is tapped */
 .info-card {
@@ -314,10 +323,10 @@ main a:not(.btn):not(.tile) { color: var(--link); font-weight: 600; }
   box-shadow: 0 6px 24px rgba(0,0,0,0.25);
 }
 .info-card p { margin: 8px 0 0; }
-.info-name { font-size: 24px; font-weight: 800; line-height: 1.2; margin-top: 6px; }
+.info-name { font-size: calc(24 * var(--t)); font-weight: 800; line-height: 1.2; margin-top: 6px; }
 .info-meaning { color: var(--ink-soft); font-style: italic; }
-.info-length { font-size: 20px; font-weight: 700; margin-top: 4px; }
-.info-length small { font-size: 15px; font-weight: 500; color: var(--ink-soft); }
+.info-length { font-size: calc(20 * var(--t)); font-weight: 700; margin-top: 4px; }
+.info-length small { font-size: calc(15 * var(--t)); font-weight: 500; color: var(--ink-soft); }
 .info-close {
   position: absolute;
   top: 8px;
@@ -337,7 +346,7 @@ main a:not(.btn):not(.tile) { color: var(--link); font-weight: 600; }
 
 /* Trail list under the map */
 .list-head { margin-top: 20px; }
-.list-head .diff { font-size: 20px; }
+.list-head .diff { font-size: calc(20 * var(--t)); }
 .list-head .sym { width: 20px; height: 20px; }
 .list-head .sym-most-difficult { width: 16px; height: 16px; margin: 2px; }
 .trail-list { list-style: none; margin: 0 0 8px; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -357,7 +366,7 @@ main a:not(.btn):not(.tile) { color: var(--link); font-weight: 600; }
 }
 button.trail-row { cursor: pointer; }
 .trail-name { flex: 1; min-width: 0; font-weight: 700; }
-.trail-name small { display: block; font-weight: 500; font-size: 15px; color: var(--ink-soft); }
+.trail-name small { display: block; font-weight: 500; font-size: calc(15 * var(--t)); color: var(--ink-soft); }
 .trail-len { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Tip for Samsung Internet users (home screen) */
@@ -370,17 +379,17 @@ button.trail-row { cursor: pointer; }
   border: 0; border-radius: 50%; background: var(--snow); cursor: pointer;
 }
 .tip-close svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
-.btn-secondary { background: var(--brand); color: #fff; font-size: 18px; min-height: 56px; }
+.btn-secondary { background: var(--brand); color: #fff; font-size: calc(18 * var(--t)); min-height: 56px; }
 .btn-secondary:active { background: var(--brand-dark); }
 .title-note { color: var(--brand); }
 
-.cafe-title .title-note { display: block; font-size: 22px; margin-top: 4px; }
+.cafe-title .title-note { display: block; font-size: calc(22 * var(--t)); margin-top: 4px; }
 .tip-line { margin: 14px 0 6px; }
 .updated { margin: -4px 0 16px; }
-.section-note { font-size: 16px; font-weight: 500; color: var(--ink-soft); margin-left: 6px; }
+.section-note { font-size: calc(16 * var(--t)); font-weight: 500; color: var(--ink-soft); margin-left: 6px; }
 
 /* Website and phone at the bottom of the home screen */
-.home-footer { display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: 10px; font-size: 17px; color: var(--ink-soft); }
+.home-footer { display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: 10px; font-size: calc(17 * var(--t)); color: var(--ink-soft); }
 .home-footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--link); font-weight: 600; }
 
 /* ---------- Guest photos ---------- */
@@ -396,9 +405,9 @@ button.trail-row { cursor: pointer; }
 .gallery-cap {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 8px;
   background: linear-gradient(transparent, rgba(0,0,0,.65));
-  color: #fff; font-size: 14px; font-weight: 600; text-align: left;
+  color: #fff; font-size: calc(14 * var(--t)); font-weight: 600; text-align: left;
 }
-.gallery-item.first .gallery-cap { font-size: 16px; }
+.gallery-item.first .gallery-cap { font-size: calc(16 * var(--t)); }
 .lightbox {
   position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.96);
   display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
@@ -411,20 +420,20 @@ button.trail-row { cursor: pointer; }
 }
 .lightbox-close svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
 .share-btn { cursor: pointer; }
-.share-status { padding: 20px; text-align: center; font-size: 20px; font-weight: 700; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); }
+.share-status { padding: 20px; text-align: center; font-size: calc(20 * var(--t)); font-weight: 700; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); }
 .share-done { padding: 16px; background: var(--card); border: 2px solid var(--brand); border-radius: var(--radius); }
-.share-done strong { font-size: 20px; }
+.share-done strong { font-size: calc(20 * var(--t)); }
 .share-done p { margin: 8px 0; }
 .tag-form { display: flex; gap: 8px; }
-.tag-form input { flex: 1; min-width: 0; min-height: 56px; padding: 0 14px; font: inherit; font-size: 18px; border: 2px solid var(--line); border-radius: 12px; }
+.tag-form input { flex: 1; min-width: 0; min-height: 56px; padding: 0 14px; font: inherit; font-size: calc(18 * var(--t)); border: 2px solid var(--line); border-radius: 12px; }
 .tag-form .btn { width: auto; padding: 0 18px; }
-.link-btn { display: block; margin: 12px auto 20px; padding: 12px; background: none; border: 0; color: var(--link); font: inherit; font-size: 17px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.link-btn { display: block; margin: 12px auto 20px; padding: 12px; background: none; border: 0; color: var(--link); font: inherit; font-size: calc(17 * var(--t)); font-weight: 600; text-decoration: underline; cursor: pointer; }
 .share-btn:focus-within { outline: 3px solid var(--brand); outline-offset: 3px; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Grab & Go days (no one at the café counter) */
 .grab-and-go { background: var(--warn-bg); border: 2px solid var(--accent); color: var(--warn-ink); }
-.grab-and-go .label { font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+.grab-and-go .label { font-size: calc(18 * var(--t)); font-weight: 800; color: var(--ink); margin-bottom: 4px; }
 .grab-and-go p { margin: 0; color: var(--ink); }
 .grab-note { color: var(--brand); font-weight: 600; }
 
@@ -433,17 +442,17 @@ button.trail-row { cursor: pointer; }
   display: flex; align-items: center; justify-content: center; gap: 10px;
   width: 100%; min-height: 56px; margin-top: 8px; padding: 10px 16px;
   border: 2px dashed var(--brand); border-radius: var(--radius); background: transparent;
-  color: var(--brand); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer;
+  color: var(--brand); font: inherit; font-size: calc(18 * var(--t)); font-weight: 700; cursor: pointer;
 }
 .install-btn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .install-help { margin-top: 10px; }
-.install-help strong { font-size: 19px; }
-.install-help ol { margin: 10px 0 8px; padding-left: 24px; font-size: 18px; }
+.install-help strong { font-size: calc(19 * var(--t)); }
+.install-help ol { margin: 10px 0 8px; padding-left: 24px; font-size: calc(18 * var(--t)); }
 .install-help li { margin-bottom: 6px; }
 .install-help .key { display: inline-block; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; }
 
 /* Guest Photos: two ways to share, and the built-in camera */
-.gallery-btn { margin-top: 10px; font-size: 18px; }
+.gallery-btn { margin-top: 10px; font-size: calc(18 * var(--t)); }
 .gallery-btn svg, .share-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .camera { position: fixed; inset: 0; z-index: 60; background: #000; display: flex; flex-direction: column; }
 .camera video, .camera .camera-still { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #000; }
@@ -479,21 +488,21 @@ button.trail-row { cursor: pointer; }
 /* Trail Map: live Trailforks map */
 .live-map { border-radius: var(--radius); overflow: hidden; border: 2px solid var(--line); background: var(--card); }
 .live-map iframe { display: block; width: 100%; height: 420px; border: 0; }
-.live-credit { margin: 6px 0 4px; font-size: 14px; color: var(--ink-soft); }
+.live-credit { margin: 6px 0 4px; font-size: calc(14 * var(--t)); color: var(--ink-soft); }
 .track-btn { margin-top: 10px; }
 .map-switch { display: flex; gap: 8px; margin-bottom: 10px; }
-.map-switch-btn { flex: 1; min-height: 52px; border: 2px solid var(--brand); border-radius: 12px; background: var(--card); color: var(--brand); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+.map-switch-btn { flex: 1; min-height: 52px; border: 2px solid var(--brand); border-radius: 12px; background: var(--card); color: var(--brand); font: inherit; font-size: calc(18 * var(--t)); font-weight: 700; cursor: pointer; }
 .map-switch-btn[aria-pressed="true"] { background: var(--brand); color: #fff; }
-.status-legend { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 10px 0 4px; padding: 0; font-size: 16px; }
+.status-legend { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 10px 0 4px; padding: 0; font-size: calc(16 * var(--t)); }
 .status-legend li { display: flex; align-items: center; gap: 8px; }
 .status-legend .swatch { flex: none; width: 26px; height: 6px; border-radius: 3px; }
-.style-switch .map-switch-btn { min-height: 44px; font-size: 16px; }
+.style-switch .map-switch-btn { min-height: 44px; font-size: calc(16 * var(--t)); }
 .status-legend[hidden] { display: none; }
 .status-legend .sym { flex: none; }
 .hours-line { margin: 16px 0 0; }
 .hours-check { margin: 4px 0 0; }
-.status-from { margin-top: 6px; font-size: 16px; color: var(--ink-soft); }
-.trail-name small.trail-note { font-size: 14px; }
+.status-from { margin-top: 6px; font-size: calc(16 * var(--t)); color: var(--ink-soft); }
+.trail-name small.trail-note { font-size: calc(14 * var(--t)); }
 .lodging-title { margin-top: 28px; }
 .footer-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
 .footer-address { text-align: center; line-height: 1.35; padding: 6px 4px !important; }
@@ -503,7 +512,7 @@ button.trail-row { cursor: pointer; }
 .lodging-photos { display: grid; gap: 10px; margin: 16px 0 0; }
 .lodging-photos figure { margin: 0; }
 .lodging-photos img { display: block; width: 100%; border-radius: var(--radius); }
-.lodging-photos figcaption { font-size: 15px; color: var(--ink-soft); margin-top: 4px; }
+.lodging-photos figcaption { font-size: calc(15 * var(--t)); color: var(--ink-soft); margin-top: 4px; }
 .lightbox img { transition: transform .15s; touch-action: pan-y; }
 .good-to-know { margin-top: 18px; }
 .more-link { margin: 10px 0 0; }
@@ -517,7 +526,7 @@ button.trail-row { cursor: pointer; }
 .share-card .btn { width: 100%; }
 .share-card .meta { color: var(--ink-soft); word-break: break-all; margin: 0; }
 .price-grid { display: flex; gap: 14px; text-align: center; }
-.price-grid .desc { font-size: 14px; white-space: nowrap; }
+.price-grid .desc { font-size: calc(14 * var(--t)); white-space: nowrap; }
 /* Photo viewer arrows: shown on computers (mouse), swipe on phones */
 .lightbox-nav { display: none; position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border: 0; border-radius: 50%; background: rgba(255,255,255,.18); cursor: pointer; place-items: center; }
 .lightbox-nav svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -540,21 +549,21 @@ button.trail-row { cursor: pointer; }
 .install-help .key-pic { padding: 2px 5px; line-height: 0; vertical-align: -6px; background: #fff; }
 .install-help .key-pic svg { width: 22px; height: 22px; fill: none; stroke: #0a84ff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .install-help li { margin-bottom: 8px; line-height: 1.6; }
-.title-subnote { margin: -6px 0 16px; color: var(--ink-soft); font-size: 16px; }
-.privacy h2 { font-size: 19px; margin: 18px 0 4px; }
+.title-subnote { margin: -6px 0 16px; color: var(--ink-soft); font-size: calc(16 * var(--t)); }
+.privacy h2 { font-size: calc(19 * var(--t)); margin: 18px 0 4px; }
 .privacy h2:first-child { margin-top: 0; }
 .privacy p { margin: 0; }
 /* Skier comments (Trail Conditions) */
 .comment-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
 .comment { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
 .comment-text { margin: 0 0 6px; white-space: pre-wrap; }
-.comment-who { margin: 0; font-size: 16px; }
+.comment-who { margin: 0; font-size: calc(16 * var(--t)); }
 .comment-form label { display: block; font-weight: 700; margin: 12px 0 4px; }
 .comment-form label:first-child { margin-top: 0; }
-.comment-form textarea, .comment-form input:not(.visually-hidden) { width: 100%; box-sizing: border-box; padding: 12px; font: inherit; font-size: 17px; border: 2px solid var(--line); border-radius: 10px; background: #fff; }
+.comment-form textarea, .comment-form input:not(.visually-hidden) { width: 100%; box-sizing: border-box; padding: 12px; font: inherit; font-size: calc(17 * var(--t)); border: 2px solid var(--line); border-radius: 10px; background: #fff; }
 .comment-form .btn { margin-top: 8px; }
 .comment-status { margin: 10px 0 0; font-weight: 600; }
-.comment-thanks { font-size: 18px; }
+.comment-thanks { font-size: calc(18 * var(--t)); }
 .comments .more-comments { margin: 0 auto 14px; }
 .map-part { margin-top: 30px; }
 h1 + .map-part { margin-top: 8px; }
@@ -562,4 +571,84 @@ h1 + .map-part { margin-top: 8px; }
 .live-open { margin: 8px 0 0; }
 .live-open-link { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--link); min-height: 44px; }
 .live-open-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.privacy h3 { font-size: 17px; margin: 12px 0 2px; }
+.privacy h3 { font-size: calc(17 * var(--t)); margin: 12px 0 2px; }
+
+/* ==========================================================
+   BIGGER TEXT: rearrange instead of running off the screen
+   Nothing below changes the app at the normal text size. Each rule only takes effect when a
+   guest's bigger text no longer fits side by side. The widths are in "em", which grow with
+   the text, so the switch happens at the same point for every phone and text setting.
+   ========================================================== */
+
+/* Price lists (café, trail passes, rentals, lessons) and Coming up: the price or Sign up
+   link moves under the item name when the line gets too narrow for both. */
+/* (The card holding the rows is what gets measured, because a rule can only rearrange what is inside the measured box.) */
+.card:has(> .menu-item) { container-type: inline-size; }
+/* Safety net between those points: if the item name's longest word no longer fits beside the
+   price, that one price drops under its name. (At the normal text size everything fits, so
+   nothing moves.) */
+.menu-item { flex-wrap: wrap; }
+.menu-item > :first-child { flex: 1 1 0%; min-width: min-content; }
+@container (max-width: 13.5em) {
+  .menu-item { flex-wrap: wrap; row-gap: 2px; }
+  .menu-item > * { flex-basis: 100%; }
+  .menu-item > .event-link { flex-basis: auto; }
+}
+/* Two prices on one line (Cup · Bowl): one per line when even that won't fit. */
+.price .stacked { display: none; }
+@container (max-width: 11.3em) {
+  .price.multi .one-line { display: none; }
+  .price.multi .stacked { display: block; }
+  .price.multi .stacked > span { display: block; }
+}
+/* Rental prices with their labels: one line per label, like "Adult $28". */
+@container (max-width: 8.2em) {
+  .price-grid { flex-direction: column; gap: 2px; text-align: left; }
+  .price-grid > div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 0.4em; }
+  .price-grid .desc { white-space: normal; }
+}
+
+/* Trail list: the distance moves under the trail name. */
+.trail-list { container-type: inline-size; }
+@container (max-width: 15.4em) {
+  .trail-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; }
+  .trail-row > .sym, .trail-row > .place-icon { grid-row: 1 / span 2; }
+  .trail-row > .trail-name, .trail-row > .trail-len { grid-column: 2; }
+  .trail-row:not(:has(> .sym, > .place-icon)) { grid-template-columns: minmax(0, 1fr); }
+  .trail-row:not(:has(> .sym, > .place-icon)) > * { grid-column: 1; }
+}
+
+/* Home buttons: on a narrow phone with very big text, the icon sits above the title so long
+   words like "Conditions" still fit. The buttons just get taller. */
+.tiles { container-type: inline-size; }
+@container (max-width: 12em) {
+  .tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 6px; }
+  .tile .icon { grid-row: 1; grid-column: 1; }
+  .tile > span:not(.icon) { grid-row: 2; grid-column: 1; }
+  .tile .chev { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+}
+
+/* Two side-by-side boxes (trail report numbers, map key): one per line when too narrow. */
+.stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7.5em, calc(50% - 4px))), 1fr)); }
+.status-legend { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8em, calc(50% - 7px))), 1fr)); }
+
+/* Button pairs and the photo credit box: stack when the words won't fit side by side. */
+.map-switch { flex-wrap: wrap; }
+.tag-form { flex-wrap: wrap; }
+.tag-form input { min-width: min(100%, 6em); }
+
+/* Guest photo grid: one photo per row when big text would cut off the photo captions. */
+.gallery { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(7.5em, calc(50% - 4px))), 1fr)); }
+
+/* Small icons next to words keep their size when the words get long. */
+.btn svg, .share-app-btn svg, .back svg, .event-link svg, .more-link svg, .live-open-link svg, .gallery-btn svg, .share-btn svg { flex: none; }
+
+/* (The other "Add this app" icon is a touch narrower at the normal size; keep it that way.) */
+.install-btn:not(.share-app-btn) svg { min-width: 24px; }
+
+/* Top bar: if the Home button and logo can't fit side by side (very big zoom), the logo
+   goes onto its own line instead of off the screen. */
+.topbar { flex-wrap: wrap; }
+
+/* Long email and web addresses may break onto a second line instead of running off. */
+.home-footer a, .privacy a, .footer-address { overflow-wrap: anywhere; }

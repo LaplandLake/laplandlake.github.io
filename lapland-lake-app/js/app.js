@@ -288,6 +288,14 @@ function samsungTip() {
 // A price list card (same look as the café menu).
 // When an item has several prices with matching labels ("$28 · $22 · $18" and
 // "Adult · Youth · Junior"), each label sits right under its own price.
+// A price, or two prices with a dot between ("Cup $5.50 · Bowl $7.00"). Two prices also get a
+// one-per-line copy, shown instead (never both) only when very big text won't fit (see styles.css).
+const priceHtml = (price) => {
+  const parts = String(price).split(' · ');
+  if (parts.length < 2) return `<div class="price">${esc(price)}</div>`;
+  return `<div class="price multi"><span class="one-line">${esc(price)}</span><span class="stacked">${parts.map((pt) => `<span>${esc(pt)}</span>`).join('')}</span></div>`;
+};
+
 const priceCard = (items) => `
   <div class="card">
     ${items.map((it) => {
@@ -302,7 +310,7 @@ const priceCard = (items) => `
         </div>
         ${paired
           ? `<div class="price-grid">${prices.map((pr, i) => `<div><div class="price">${esc(pr)}</div><div class="desc">${esc(labels[i])}</div></div>`).join('')}</div>`
-          : `<div class="price">${esc(it.price)}</div>`}
+          : priceHtml(it.price)}
       </div>`;
     }).join('')}
   </div>`;
@@ -860,7 +868,7 @@ async function renderMenu(view) {
                   ${item.description ? `<div class="desc">${esc(item.description)}</div>` : ''}
                   ${grabAndGo && item.grabAndGoNote ? `<div class="desc grab-note">${esc(item.grabAndGoNote)}</div>` : ''}
                 </div>
-                ${item.price ? `<div class="price">${esc(item.price)}</div>` : ''}
+                ${item.price ? priceHtml(item.price) : ''}
               </div>`).join('')}
           </div>
         </section>`).join('')}
