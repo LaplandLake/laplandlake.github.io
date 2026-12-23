@@ -28,12 +28,6 @@
       "length": "1.7 km"
     },
     {
-      "name": "Woods Lake Loop",
-      "difficulty": "easiest",
-      "length": "3.0 km",
-      "note": "Ice must be safe. Ski only on machine-groomed areas of the lake."
-    },
-    {
       "name": "Ski School Areas",
       "difficulty": "easiest",
       "length": "1.0 km"
@@ -129,15 +123,6 @@
       "name": "Lapland Lenkki Loop",
       "length": "20 km",
       "note": "Follow the orange trail markers."
-    },
-    {
-      "name": "Lenkki Loop including lake",
-      "length": "23 km"
-    },
-    {
-      "name": "Grant Lake Wilderness Trail",
-      "length": "10 km",
-      "note": "Out and back."
     },
     {
       "name": "Ungroomed Snowshoe Trail to Woods Lake (East)",

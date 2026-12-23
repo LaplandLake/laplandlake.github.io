@@ -62,17 +62,18 @@ const now = () => (Number.isNaN(TEST_START) ? new Date() : new Date(TEST_START +
 // The only words the "problem" note may ever contain.
 export const PROBLEM_KINDS = ['checking-page', 'layout', 'refused', 'page-missing', 'server-error', 'no-answer', 'unknown-page', 'other'];
 
-// Automatic checks: November 1 through March 31, Eastern time.
+// Automatic checks: November 1 through May 1, Eastern time.
 //   timer:  5:00 AM up to 8:30 PM        backup: 6:00 AM up to 6:00 PM
 // A person pressing "Run workflow" (manual) is always allowed, any day, any hour.
 export function automaticCheckAllowed(source, when) {
   if (source !== 'timer' && source !== 'backup') return true;
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/New_York', hourCycle: 'h23', month: 'numeric', hour: 'numeric', minute: 'numeric',
+    timeZone: 'America/New_York', hourCycle: 'h23', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
   }).formatToParts(when).map((x) => [x.type, x.value]));
   const month = Number(parts.month);
   const minutes = Number(parts.hour) * 60 + Number(parts.minute);
-  if (!(month >= 11 || month <= 3)) return false;
+  const day = Number(parts.day);
+  if (!(month >= 11 || month <= 4 || (month === 5 && day === 1))) return false;
   const [from, to] = source === 'backup' ? [6 * 60, 18 * 60] : [5 * 60, 20 * 60 + 30];
   return minutes >= from && minutes < to;
 }

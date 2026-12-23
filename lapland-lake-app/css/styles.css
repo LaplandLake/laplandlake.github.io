@@ -491,6 +491,9 @@ button.trail-row { cursor: pointer; }
 .status-legend[hidden] { display: none; }
 .status-legend .sym { flex: none; }
 .hours-line { margin: 16px 0 0; }
+.hours-check { margin: 4px 0 0; }
+.status-from { margin-top: 6px; font-size: 16px; color: var(--ink-soft); }
+.trail-name small.trail-note { font-size: 14px; }
 .lodging-title { margin-top: 28px; }
 .footer-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
 .footer-address { text-align: center; line-height: 1.35; padding: 6px 4px !important; }

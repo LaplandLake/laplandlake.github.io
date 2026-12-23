@@ -13,10 +13,11 @@ run-name: Update trail report (${{ github.event_name == 'schedule' && 'backup' |
 
 on:
   schedule:
-    # Backup only. Ski season: November 1 through March 31.
+    # Backup only. Ski season: November 1 through May 1.
     # Hourly, 6am-6pm Eastern. Times here are UTC; the list is one hour wider than needed so it
     # covers both winter and summer clock time, and the robot's own clock check trims the extra.
-    - cron: '7 10-22 * 1-3,11-12 *'
+    - cron: '7 10-22 * 1-4,11-12 *'
+    - cron: '7 10-22 1 5 *'       # May 1, the last day
   workflow_dispatch:              # "Run workflow" button on GitHub
     inputs:
       source:

@@ -321,7 +321,8 @@ async function renderTickets(view) {
         Buy Now ${svg('ext')}
       </a>
       <p class="meta" style="margin-top:12px">Booking and payment are handled by FareHarbor.</p>
-      ${prices?.trailHours ? `<p class="hours-line"><strong>Trail hours:</strong> ${esc(prices.trailHours)}</p>` : ''}
+      ${prices?.trailHours ? `<p class="hours-line"><strong>Trail hours:</strong> ${esc(prices.trailHours)}</p>
+      <p class="hours-check">Always check the <a href="#/trails">Trail Conditions</a> report for hours and to see if we're open.</p>` : ''}
       ${prices ? `
         <section class="menu-section">
           <h2>Trail Passes <span class="section-note">${esc(prices.season)} · full day</span></h2>
@@ -503,16 +504,30 @@ async function renderConditions(view) {
   view.innerHTML = `<h1>Trail Conditions</h1>${loading}`;
   try {
     const [report, settings, events] = await Promise.all([loadContent('trail-report.json'), loadContent('settings.json'), loadSaved('events.json').catch(() => null)]);
-    // "Last updated" is when the robot noticed the report on the website had changed,
-    // not the "Current Date" typed into the report, which doesn't always get changed.
+    // "Last updated" is when the report last changed on the website (the page's own change time,
+    // saved by the robot as sourceChanged). Older reports without it fall back to when the robot noticed the change.
+    // Never the "Current Date" typed into the report, which doesn't always get changed.
     // Out of date if the last copy from the website failed, or the report hasn't changed in a while.
     const ageHours = (Date.now() - new Date(report.updated)) / 36e5;
     const stale = report.stale || !(ageHours < (settings.trailReportStaleAfterHours || 36));
+    const changed = report.sourceChanged || report.updated;
+    // Never say "open" from an older day's report. The day is the day the report last changed on the
+    // website, in Eastern time wherever the phone is. If that day isn't known, don't trust an "open" line.
+    // Until today's report comes in, an "open" status line is swapped for a plain note. "Closed" shows as it is.
+    const easternDay = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(d);
+    const changedDay = report.sourceChanged && !isNaN(new Date(report.sourceChanged)) ? easternDay(new Date(report.sourceChanged)) : null;
+    const fromToday = changedDay !== null && changedDay === easternDay(new Date());
+    const saysOpen = /\bopen\b/i.test(report.status || '') && !/\bclosed?\b/i.test(report.status || '');
+    const notPosted = saysOpen && !fromToday;
+    const statusLine = notPosted ? 'Today\'s report isn\'t posted yet' : report.status;
+    const shownDay = new Date(changed);
+    const showingFrom = notPosted && !isNaN(shownDay)
+      ? `<div class="status-from">Showing the report from ${esc(shownDay.toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' }))}.</div>` : '';
     view.innerHTML = `
       <h1>Trail Conditions</h1>
-      <p class="updated">Last updated <strong>${formatDateTime(report.updated)}</strong></p>
+      <p class="updated">Last updated <strong>${formatDateTime(changed)}</strong></p>
       ${stale ? '<div class="notice">This report may be out of date. We\'ll show the newest one as soon as it\'s posted.</div>' : ''}
-      ${report.status ? `<div class="card status"><div class="status-line">${esc(report.status)}</div></div>` : ''}
+      ${statusLine ? `<div class="card status"><div class="status-line">${esc(statusLine)}</div>${showingFrom}</div>` : ''}
       ${report.stats?.length ? `
         <dl class="stats">
           ${report.stats.map((s) => `
@@ -676,7 +691,7 @@ async function renderTrailMap(view) {
   const listRow = (it) => `
     <li><div class="trail-row">
       <span class="sym sym-${it.difficulty}" aria-hidden="true"></span>
-      <span class="trail-name">${esc(it.name)}${it.fromBridge ? ' *' : ''}${it.meaning ? `<small>${esc(it.meaning)}</small>` : ''}</span>
+      <span class="trail-name">${esc(it.name)}${it.fromBridge ? ' *' : ''}${it.meaning ? `<small>${esc(it.meaning)}</small>` : ''}${it.note ? `<small class="trail-note">${esc(it.note)}</small>` : ''}</span>
       <span class="trail-len">${esc(it.length)}</span>
     </div></li>`;
 
