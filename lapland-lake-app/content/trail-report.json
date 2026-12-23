@@ -1,18 +1,18 @@
 {
-  "updated": "2026-12-22T14:59:20.240Z",
+  "updated": "2026-12-23T12:39:18.141Z",
   "stale": false,
   "source": "https://laplandlake.com/trails-and-conditions/",
-  "reportDate": "December 22, 2026",
+  "reportDate": "December 23, 2026",
   "status": "Trails open 10AM – 4:30PM",
   "hours": "Normal Trail hours Weekends & Holidays 9am – 4:30pm & non-holiday Mon-Fri 10am- 4:30pm.",
   "stats": [
     {
       "label": "Daytime High",
-      "value": "34F"
+      "value": "44F"
     },
     {
       "label": "New Snow",
-      "value": "2″"
+      "value": ""
     },
     {
       "label": "Total Km Open",
@@ -20,7 +20,7 @@
     },
     {
       "label": "Average Depth",
-      "value": "see below"
+      "value": "0 – 3″"
     },
     {
       "label": "Km XC Groomed",
@@ -44,7 +44,7 @@
     },
     {
       "label": "Total Days Open",
-      "value": "2"
+      "value": "3"
     },
     {
       "label": "Km Snowshoe",
@@ -53,10 +53,10 @@
   ],
   "notes": [
     {
-      "text": "December 22 – Another two inches Monday afternoon! Scenery is beautiful, ski conditions are early season. We will have approximately 5K of XC trail open today with limited grooming: Lake Trail, Era Polku, Olavin Uni, Vasa, and Kippis!. Trails are rolled only, no set tracks. Recommended only for experienced skiers. Coverage is better than yesterday, but there are still thin and wet spots. Glide is better than yesterday. First section of Lake Trail with man made base is flat and firm enough for skate skiing, we recommend only classic everywhere else. Lake and pond ice are not safe. It is a good day to play outdoors! No food service today. Snowshoe trails open."
+      "text": "December 23 – We are open today. We are not grooming this morning because of thin coverage and predicted rising temperatures. We will have approximately 5K of XC trail open today: Lake Trail, Era Polku, Olavin Uni, Vasa, and Kippis!. No set tracks, conditions recommended only for experienced skiers. Morning conditions may be fast, slowing as temperature rises. Coverage is good on most of Lake Trail, and the first section with man-made base is firm and flat enough for skate skiing. Other open trails have fair coverage with thin and wet spots that may grow as temperatures rise today. Lake and pond ice are not safe. No food service today. Snowshoe trails open."
     },
     {
-      "text": "We expect to be open tomorrow (Wednesday Dec 23). We plan to close trails to day guests on Thursday December 24 due to expected warm temperatures and rain, and on December 25 for the Christmas holiday."
+      "text": "Trails will be closed to day guests on Thursday December 24 due to predicted warm temperatures, wind, and heavy rain. Trails will be closed to day guests on December 25 for the Christmas holiday. Ski shop will be open by appointment on Thursday (please call ahead) and closed Friday. We will re-open on Saturday December 26 if conditions permit, the most likely scenario is skiing will be limited to the short section of Lake Trail with man-made base. Best case is the Thursday rain event ends with enough snow as it wraps up Friday morning to restore coverage. Long range forecasts look promising, with both snow and cold temperatures for snow making starting around Monday December 28.."
     },
     {
       "text": "Stats for the 2025-26 season: First ski day was November 30, last ski day was April 1. Total of 116 ski days, 103″ snow."
@@ -74,15 +74,10 @@
       "text": "Visit us on Facebook and Instragram for recent photos."
     }
   ],
-  "sourceChanged": "2026-12-22T14:58:08.000Z",
+  "sourceChanged": "2026-12-23T12:37:53.000Z",
   "lastProblem": {
     "kind": "checking-page",
-    "from": "2026-12-23T12:27:31.289Z",
-    "to": "2026-12-23T12:29:19.375Z"
-  },
-  "problem": {
-    "kind": "checking-page",
-    "since": "2026-12-23T12:37:16.904Z"
-  },
-  "failingSince": "2026-12-23T12:37:16.904Z"
+    "from": "2026-12-23T12:37:16.904Z",
+    "to": "2026-12-23T12:39:18.141Z"
+  }
 }
