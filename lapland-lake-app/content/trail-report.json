@@ -79,5 +79,10 @@
     "kind": "checking-page",
     "from": "2026-12-24T12:32:27.157Z",
     "to": "2026-12-24T12:39:16.386Z"
-  }
+  },
+  "problem": {
+    "kind": "checking-page",
+    "since": "2026-12-24T13:17:25.076Z"
+  },
+  "failingSince": "2026-12-24T13:17:25.076Z"
 }
