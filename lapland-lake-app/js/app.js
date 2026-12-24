@@ -12,6 +12,8 @@ const ICONS = {
   chev:   '<path d="M9 5l7 7-7 7"/>',
   ext:    '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   pine:   '<path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/>',
+  plus:   '<path d="M12 5v14M5 12h14"/>',
+  tube:   '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/>',
   alert:  '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
   arrow:  '<path d="M12 20V5M6 11l6-6 6 6"/>',
   close:  '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -29,7 +31,7 @@ const SCREENS = [
   { path: 'trails',  title: 'Trail Conditions',  sub: 'Grooming report, km open & more',                   icon: 'snow',   render: renderConditions },
   { path: 'tickets', title: 'Trail Passes & Rentals', sub: 'Trail passes, equipment rentals, lessons, season passes', icon: 'ticket', render: renderTickets },
   { path: 'lessons', title: 'Lessons',           sub: 'Book a lesson with our certified instructors', icon: 'skier',  render: renderLessons },
-  { path: 'map',     title: 'Trail Maps',        sub: 'Trail map & live trail status',                        icon: 'map',    render: renderTrailMap },
+  { path: 'map',     title: 'Trail Maps',        sub: 'Trail map & open trails',                              icon: 'map',    render: renderTrailMap },
   { path: 'menu',    title: 'Upstairs Café',     sub: "Today's soup, food & drinks menu",                     icon: 'soup',   render: renderMenu },
   { path: 'stay',    title: 'Lodge With Us',     sub: 'Our cabins, studios & farmhouse',                       icon: 'bed',    render: renderLodging },
   { path: 'photos',  title: 'Guest Photos',      sub: 'Share your Lapland Lake adventures',                 icon: 'camera', render: renderPhotos },
@@ -385,6 +387,11 @@ function renderPrivacy(view) {
     </div>`;
 }
 
+// A program with a "lastDay" (like "2027-01-09") in prices.json shows through the end of that day,
+// Lapland (Eastern) time, and then drops off on its own. Without one it always shows.
+const programShows = (pr) => !pr.lastDay
+  || new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()) <= pr.lastDay;
+
 async function renderLessons(view) {
   view.innerHTML = `<h1>Lessons</h1>${loading}`;
   try {
@@ -406,10 +413,10 @@ async function renderLessons(view) {
           ])}
           <p class="meta">${esc(prices.lessons.text)}</p>
         </section>` : ''}
-      ${prices?.programs?.length ? `
+      ${prices?.programs?.some(programShows) ? `
         <section class="menu-section">
           <h2>Kids &amp; Clinics</h2>
-          ${prices.programs.map((pr) => `
+          ${prices.programs.filter(programShows).map((pr) => `
             <div class="card program">
               <div class="menu-item">
                 <div class="name">${esc(pr.name)}</div>
@@ -660,7 +667,7 @@ const DIFFICULTY = {
   'most-difficult': { label: 'Most Difficult' },
 };
 const diffBadge = (d) => `<span class="diff diff-${d}"><span class="sym sym-${d}" aria-hidden="true"></span>${DIFFICULTY[d]?.label || ''}</span>`;
-const PLACE_ICONS = { lodge: svg('lodge'), cottage: svg('lodge'), parking: '<b>P</b>', rest: svg('pine'), caution: svg('alert'), entrance: svg('arrow') };
+const PLACE_ICONS = { lodge: svg('lodge'), cottage: svg('lodge'), parking: '<b>P</b>', rest: svg('pine'), patrol: svg('plus'), tube: svg('tube'), homestead: svg('lodge'), caution: svg('alert'), entrance: svg('arrow') };
 
 // Loads a script file once (used for the zoom library, which only the map needs).
 const loadedScripts = {};
@@ -672,14 +679,253 @@ function loadScript(src) {
   });
 }
 
-// Live Trailforks maps: Nordic ski (13) or snowshoe (10), colored by
-// open/closed status or by difficulty
+// Live Trailforks maps: Nordic ski (13) or snowshoe (10), colored by difficulty.
+// (Which trails are open comes from our own trail report, not from Trailforks.)
 const LIVE_ACTIVITY = { ski: 13, snowshoe: 10 };
 // The same live map, opened full screen on Trailforks (works even when the box in the app stays blank)
-const liveOpenUrl = (activity, style) => 'https://www.trailforks.com/widgets/region_map/?rid=47922'
-  + `&activitytype=${LIVE_ACTIVITY[activity]}&trailstyle=${style}&controls=1`;
-const liveMapUrl = (activity, style) => 'https://www.trailforks.com/widgets/region_map/?rid=47922&w=100%&h=420px'
-  + `&activitytype=${LIVE_ACTIVITY[activity]}&maptype=trailforks&trailstyle=${style}&controls=1&list=0&basicmap=0`;
+const liveOpenUrl = (activity) => 'https://www.trailforks.com/widgets/region_map/?rid=47922'
+  + `&activitytype=${LIVE_ACTIVITY[activity]}&trailstyle=difficulty&controls=1`;
+const liveMapUrl = (activity) => 'https://www.trailforks.com/widgets/region_map/?rid=47922&w=100%&h=420px'
+  + `&activitytype=${LIVE_ACTIVITY[activity]}&maptype=trailforks&trailstyle=difficulty&controls=1&list=0&basicmap=0`;
+
+/* reader:start */
+/* ---------- Which trails are open, read from the trail report ---------- */
+// The groomers write this in plain English ("5K of XC trail open today: Lake Trail, Vasa, and Kippis!").
+// Rule: never guess. Every word around the trail names has to be one this knows; anything else means
+// "can't tell", and no trail is marked. Tested against every saved report in scripts/open-trails.test.mjs.
+// Returns { ok, day, ski: {trail name: 'open'|'part'|'closed'}, snow: 'open'|'closed'|null, why }.
+const TRAIL_WORDS = [ // [how it's written (no dots or capitals), rows it means in trails.json]
+  ['lake trail(?: \\(?(?:the )?(?:2|two)[- ]way(?: section)?\\)?)?', ['Lake Trail (2-way section)']],
+  ['olavin uni', ['Olavin Uni']],
+  ['practice field(?: with inside loops)?', ['Practice Field with Inside Loops']],
+  ['era polku', ['Erä Polku']],
+  ['ski school areas?', ['Ski School Areas']],
+  ['kippis', ['Kippis']],
+  ['vasa', ['Vasa']],
+  ['joki latu', ['Joki Latu']],
+  ['sisu', ['Sisu']],
+  ['honka tie', ['Honka Tie']],
+  ['karhu polku (?:via|with) (?:the )?short ?cuts', ['Karhu Polku via short cuts']],
+  ['karhu polku with (?:the )?upper (?:expert )?loops', ['Karhu Polku with upper expert loops']],
+  ['karhu polku', ['Karhu Polku via short cuts', 'Karhu Polku with upper expert loops'], 'unsure'],
+  ['leilan latu', ['Leilan Latu']],
+  ['tuulen tie', ['Tuulen Tie']],
+  ['short ?cuts? to honka ?(?:/|and) ?sisu', ['Short cuts to Honka/Sisu']],
+  ['short ?cuts?', ['Short cuts to Honka/Sisu', 'Shortcut'], 'unsure'],
+  ['napa piiri', ['Napa Piiri']],
+  ['tunturi(?: loop)?', ['Tunturi Loop']],
+];
+
+function readOpenTrails(report, trails, now = new Date()) {
+  const nope = (why, extra = {}) => ({ ok: false, ski: {}, snow: null, why, ...extra });
+  const eastern = (d, opts) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...opts }).format(d);
+  const dayOf = (d) => eastern(d, { year: 'numeric', month: 'numeric', day: 'numeric' });
+  const changed = new Date(report?.sourceChanged || NaN);
+  if (isNaN(changed) || dayOf(changed) !== dayOf(now)) return nope('not from today');
+
+  const MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+  const WEEKDAYS = 'sunday monday tuesday wednesday thursday friday saturday'.split(' ');
+  const [month, date] = dayOf(now).split('/').map(Number);
+  const weekday = eastern(now, { weekday: 'long' }).toLowerCase();
+  const DATE = `(?:${MONTHS.join('|')})[a-z]*\\.? (\\d{1,2})(?:st|nd|rd|th)?\\b`;
+  const isToday = (m) => MONTHS.indexOf(m[0].slice(0, 3)) + 1 === month && Number(m[1]) === date;
+
+  // Plain lower-case letters, no dots over them, "Kippis!" without its "!"
+  const plain = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/kippis!+(?=\s+[A-Z])/gi, 'Kippis.').toLowerCase()
+    .replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/\s+/g, ' ')
+    .replace(/kippis!+/g, 'kippis').replace(/\bre-open/g, 'reopen').trim();
+
+  // ----- Only what's written about today -----
+  const sentences = [];
+  let typedDay = null; // does the day written at the start of the paragraph match today?
+  let sawToday = false, sawOther = false;
+  for (const note of report.notes || []) {
+    let text = plain(note.text);
+    const start = new RegExp(`^(?:(?:${WEEKDAYS.join('|')}),? )?${DATE}(?:,? \\d{4})?\\s*[-:.,]*\\s*`).exec(text);
+    if (start) { typedDay = isToday(start); if (typedDay) sawToday = true; else sawOther = true; text = text.slice(start[0].length); }
+    if (typedDay === false) continue; // an older (or later) day's paragraph, and what follows it
+    // "All other trails are closed" tacked onto a list is a sentence of its own
+    text = text.replace(/[,;]?\s*(?:and |but )?((?:all )?(?:the )?(?:other|remaining) (?:[a-z]+ )?trails (?:are |remain |will be )?closed)/g, '. $1')
+      .replace(/;\s*(?=(?:all )?snowshoe trails)/g, '. ');
+    sentences.push(...text.split(/(?<!\b(?:approx|dec|jan|feb|mar|nov|st))[.!?]+(?=\s|$|\))/));
+  }
+  const typedReportDay = new RegExp(DATE).exec(plain(report.reportDate));
+  if (sawOther && !sawToday) return nope('the note is for another day');
+  if (!sawToday && !(typedReportDay && isToday(typedReportDay))) return nope('no date on the report');
+  sentences.push(plain(report.status));
+
+  const otherDay = (s) => /\b(?:tomorrow|yesterday|tonight|next week|last (?:night|week|season)|this weekend|soon|later|season)\b/.test(s)
+    || WEEKDAYS.some((d) => d !== weekday && s.includes(d))
+    || [...s.matchAll(new RegExp(`\\b${DATE}`, 'g'))].some((m) => !isToday(m));
+
+  // ----- Trail names become numbered marks: "§3§". Snowshoe trails are "§s§". -----
+  const mark = (s) => {
+    let out = s.replace(/\b(?:all |the |our )*snowshoe trails?\b/g, '§s§');
+    TRAIL_WORDS.forEach(([words], i) => {
+      out = out.replace(new RegExp(`(?<!woods )\\b${words}(?![a-z])`, 'g'), `§${i}§`);
+    });
+    return out.replace(/\)(?=\s*§)/g, ')');
+  };
+  // The only words allowed around a list
+  const FILL = 'we will have are is now today currently approximately approx about around roughly of xc x-c ski skiing nordic cross-country cross country classic skate trail trails the our following these for with limited grooming groomed rolled open opened reopened and also again fully only just total be day km kilometers'.split(' ');
+  const onlyFill = (s) => s
+    .replace(/(?:from )?\d{1,2}(?::\d\d)? ?(?:am|pm)? ?(?:-|to) ?\d{1,2}(?::\d\d)? ?(?:am|pm)/g, ' ')
+    .replace(/\d+(?:\.\d+)? ?k(?:m|ilometers?)?\b/g, ' ')
+    .split(/[\s,:()\-]+/).filter(Boolean).every((w) => FILL.includes(w));
+  const BIT = '(?:section|part|portion|half|stretch|piece|end|side)';
+  const HOW = '(?:(?:very|short|first|second|last|lower|upper|near|far|front|back|small|open|groomed) )*';
+  // "the first section of", "most of", "1K of", "two tenths of a kilometer of" just before a name
+  const PART_BEFORE = new RegExp(`(?:(?:a|the) )?(?:${HOW}${BIT} of|most of|some of|half of|part of|(?:about |approximately )?\\d+(?:\\.\\d+)? ?k(?:m|ilometers?)? of|(?:the )?(?:first )?[a-z]+ tenths? of a (?:km|kilometer|mile) of)(?: the)? ?$`);
+  const WHOLE_BEFORE = /(?:(?:the|all of|the (?:full|whole|entire)|all of the|full|entire)) ?$/;
+  // "(first section only)", "to the bridge", "with man-made base" just after a name
+  const PART_AFTER = new RegExp(`^ ?(?:\\((?:the )?${HOW}${BIT}(?: only)?\\)|\\((?:partial|partially|part|partly)\\)|(?:only )?(?:up to|as far as|to) the (?!and\\b)[a-z]+(?: only)?)`);
+  const MAN_MADE = /^ ?(?:\(?with (?:the )?man[- ]?made (?:snow|base|snow base)\)?)/;
+
+  // Pull the trails out of a list sentence, or null if any of it isn't understood
+  const readList = (s, verb) => {
+    const bits = mark(s).split(/§(\w+)§/); // text, name, text, name, … text
+    const items = [];
+    let before = bits[0];
+    const n = (bits.length - 1) / 2;
+    if (!n) return null;
+    let pre = '';
+    let more = false;
+    for (let i = 0; i < n; i++) {
+      let part = false;
+      if (PART_BEFORE.test(before)) { part = true; before = before.replace(PART_BEFORE, ''); }
+      else before = before.replace(WHOLE_BEFORE, '');
+      if (i === 0) pre = before;
+      else {
+        if (/\b(?:including|such as)\s*$/.test(before)) { more = true; before = before.replace(/\b(?:including|such as)\s*$/, ''); }
+        if (!/^\s*(?:,\s*(?:and|&|plus)?|and|&|\+|\/|plus)\s*(?:only|just)?\s*$/.test(before)) return null;
+      }
+      let after = bits[2 * i + 2];
+      if (PART_AFTER.test(after)) { part = true; after = after.replace(PART_AFTER, ''); }
+      if (part) after = after.replace(MAN_MADE, '');
+      items.push({ id: bits[2 * i + 1], part });
+      before = after;
+    }
+    let post = before;
+    if (/,? ?and (?:more|others)\b/.test(post)) { more = true; post = post.replace(/,? ?and (?:more|others)\b/, ''); }
+    if (/^ (?:is|are) (?:only )?(?:partly|partially) open\b/.test(post)) { items.forEach((it) => { it.part = true; }); post = post.replace(/partly|partially/, ''); }
+    if (n === 1 && /^ is (?:only )?open (?:only )?(?:up to|as far as|to) the [a-z]+$/.test(post)) { items[0].part = true; post = ' is open'; }
+    if (/\b(?:including|such as|like|among them)\b/.test(pre)) { more = true; pre = pre.replace(/\b(?:including|such as|like|among them)\b/, ' '); }
+    if (verb === 'closed') {
+      const ok = /^\s*(?:also )?(?:closed(?: today)?:?)?\s*$/.test(pre) && /^\s*(?:(?:is|are|remains?|still|will be|now) )*(?:closed)?(?: today)?(?: (?:due to|because) .*)?$/.test(post);
+      return ok && !items.some((it) => it.part) ? { items, more } : null;
+    }
+    if (/\blimited to\s*$/.test(pre)) {
+      return onlyFill(pre.replace(/\blimited to\s*$/, '')) && onlyFill(post) ? { items, more, whole: !more } : null;
+    }
+    if (!/\bopen|\breopened/.test(pre + ' ' + post) || !onlyFill(pre) || !onlyFill(post)) return null;
+    // A full list says so: "… trails open today: A, B" or "only A and B are open". Just "A is open" doesn't.
+    const saysAll = (/\bopen\b/.test(pre) && /\btrails?\b|:\s*$|\(\s*$/.test(pre)) || /\b(?:only|just)\s*$/.test(pre);
+    const adds = /\b(?:also|again|reopened|now)\b/.test(pre + ' ' + post);
+    const km = /(\d+(?:\.\d+)?) ?k/.exec(pre);
+    return { items, more, whole: saysAll && !more && !adds, km: km ? Number(km[1]) : null, technique: /\b(?:skate|classic)\b/.test(pre + post) };
+  };
+
+  const open = new Set(); const part = new Set(); const shut = new Set(); const unsure = new Set();
+  let whole = false, allOpen = false, allShut = false, snow = null, snowUnclear = false, more = false;
+  const kms = [];
+  const setSnow = (v) => { if (snow && snow !== v) snowUnclear = true; snow = v; };
+  const rows = (id) => TRAIL_WORDS[id][1];
+  const ALL_OPEN = /^(?:we (?:will )?have )?(?:all|100% of)(?: of)?(?: (?:our|the))?(?: \d+ ?km?(?: of)?)?(?: (?:xc|ski|cross[- ]country|nordic|groomed))*(?: trails)(?: (?:are|will be))?(?: now)? open(?: today)?(?: for skiing)?(?: and groomed)?(?: (?:except|except for|but|with the exception of) (.+))?$/;
+  const TIMES = /(?:,? ?(?:from )?\d{1,2}(?::\d\d)? ?(?:am|pm)? ?(?:-|to) ?\d{1,2}(?::\d\d)? ?(?:am|pm))/g;
+
+  for (const raw of sentences) {
+    const s = raw.trim().replace(/^[-:,\s]+|[-:,\s]+$/g, '');
+    if (!s) continue;
+    const names = [...mark(s).matchAll(/§(\w+)§/g)].map((m) => m[1]);
+    const ski = names.some((x) => x !== 's');
+    const says = s.replace(/\b(?:all )?(?:the )?other open trails\b|\bopen trails (?=have|has|are (?!open))/g, '');
+    const talks = /\b(?:re)?open(?:ed|s)?\b|\bclos(?:e|es|ed|ing)\b|\blimited to\b/.test(says);
+    const avoid = /\b(?:stay off|avoid|do not ski|don't ski|off[- ]limits|roped off|impassable|not skiable|no access|turn around)\b/.test(s);
+    if (otherDay(s)) {
+      // Mixes today with another day ("Vasa opens tomorrow, Sisu is open today"): can't tell
+      if (names.length && talks && /\btoday\b/.test(s)) { if (ski) return nope('a sentence mixes today with another day'); snowUnclear = true; }
+      continue;
+    }
+    if (avoid && names.length) { if (ski) return nope('a trail to stay off'); snowUnclear = true; continue; }
+    if (!talks) {
+      // Trail names standing alone, cut off from their "open today": can't tell
+      if (ski && onlyFill(mark(s).replace(/§\w+§/g, ' ').replace(/[&+/]/g, ' '))) return nope('trail names on their own');
+      continue;
+    }
+    const bare = s.replace(TIMES, '').trim();
+    const all = ALL_OPEN.exec(bare);
+    if (all) {
+      if (all[1]) {
+        const but = readList(all[1], 'closed');
+        if (!but || but.more || but.items.some((it) => it.id === 's')) return nope('unclear exceptions');
+        but.items.forEach((it) => rows(it.id).forEach((r) => shut.add(r)));
+      }
+      allOpen = true;
+      continue;
+    }
+    if (/^(?:sorry,? )?(?:(?:all|the|our|xc|ski|cross[- ]country) )*trails (?:(?:are|remain|will be) )?closed(?: today| for the day)?(?: (?:due to|because) .*)?$/.test(bare)
+      || /^we are closed(?: today)?(?: (?:due to|because) .*)?$/.test(bare)) { allShut = true; continue; }
+    if (/^(?:all )?(?:the )?(?:other|remaining) (?:[a-z]+ )?trails (?:are |remain |will be )?closed(?: today)?$/.test(bare)) { whole = true; continue; }
+    if (!names.length) {
+      if (/\btrails?\b/.test(says) && /\bclos/.test(says)) return nope('unclear about trails closing');
+      continue;
+    }
+    const closed = /\bclos/.test(says);
+    const list = closed && /\bopen/.test(says) ? null : readList(bare, closed ? 'closed' : 'open');
+    if (!list) { if (ski) return nope(`can't read: "${s}"`); snowUnclear = true; continue; }
+    for (const it of list.items) {
+      if (it.id === 's') { if (it.part) snowUnclear = true; else setSnow(closed ? 'closed' : 'open'); continue; }
+      const to = TRAIL_WORDS[it.id][2] ? unsure : closed ? shut : it.part ? part : open;
+      if (it.part && list.technique) return nope('part of a trail, for one kind of skiing');
+      rows(it.id).forEach((r) => to.add(r));
+    }
+    if (!closed && ski) {
+      whole ||= list.whole;
+      more ||= list.more;
+      if (list.km) kms.push(list.km);
+    }
+  }
+
+  // ----- Snowshoe trails, on their own -----
+  const stat = (label) => plain((report.stats || []).find((x) => plain(x.label) === label)?.value);
+  const kmOf = (v) => (/^\d+(?:\.\d+)? ?k?m?$/.test(v) ? parseFloat(v) : null);
+  const snowStat = stat('km snowshoe'); const snowKm = kmOf(snowStat);
+  const snowSays = snowStat === 'closed' || snowKm === 0 ? 'closed' : snowKm >= 10 ? 'open' : null; // 10 km = all of them
+  if (snow === null) snow = snowSays;
+  else if ((snowSays && snowSays !== snow) || (snow === 'open' && snowKm && snowKm < 10)) snowUnclear = true;
+  if (allShut && snow === null && !snowUnclear) snow = 'closed';
+  if (snowUnclear) snow = null;
+
+  // ----- Ski trails: everything has to agree -----
+  const out = {};
+  const done = (why) => (snow ? { ok: true, day: changed, ski: {}, snow, why, skiUnclear: true } : nope(why));
+  const totalKm = kmOf(stat('total km open'));
+  const skiKm = totalKm === null ? null : totalKm - (snowKm || 0);
+  const anyOpen = open.size || part.size || unsure.size;
+  if (allShut) {
+    if (allOpen || anyOpen || skiKm > 0) return done('says both open and closed');
+    trails.forEach((t) => { out[t.name] = 'closed'; });
+    return { ok: true, day: changed, ski: out, snow };
+  }
+  if (allOpen && (anyOpen || whole)) return done('says all trails, and also a list');
+  if (!allOpen && !anyOpen) return done('no list of open trails');
+  if (stat('total km open') === 'closed') return done('says both open and closed');
+  if ([...open, ...part].some((r) => shut.has(r))) return done('a trail is both open and closed');
+  for (const t of trails) {
+    if (shut.has(t.name)) out[t.name] = 'closed';
+    else if (part.has(t.name)) out[t.name] = 'part';
+    else if (open.has(t.name) || allOpen) out[t.name] = 'open';
+    else if (whole && !more && !unsure.has(t.name)) out[t.name] = 'closed';
+  }
+  // Olavin Uni is a section of the Lake Trail: if only "Lake Trail" is named, don't call it closed
+  if (out['Olavin Uni'] === 'closed' && !shut.has('Olavin Uni') && (open.has('Lake Trail (2-way section)') || part.has('Lake Trail (2-way section)'))) delete out['Olavin Uni'];
+  // Far fewer kilometers than those trails add up to: probably only part of them
+  const sum = trails.filter((t) => out[t.name] === 'open').reduce((n, t) => n + parseFloat(t.length), 0);
+  if ([...kms, ...(skiKm === null ? [] : [skiKm])].some((k) => k < sum / 2)) return done('the kilometers don\'t match the list');
+  return { ok: true, day: changed, ski: out, snow };
+}
+/* reader:end */
 
 async function renderTrailMap(view) {
   view.innerHTML = `<h1>Trail Maps</h1>${loading}`;
@@ -700,7 +946,7 @@ async function renderTrailMap(view) {
     <li><div class="trail-row">
       <span class="sym sym-${it.difficulty}" aria-hidden="true"></span>
       <span class="trail-name">${esc(it.name)}${it.fromBridge ? ' *' : ''}${it.meaning ? `<small>${esc(it.meaning)}</small>` : ''}${it.note ? `<small class="trail-note">${esc(it.note)}</small>` : ''}</span>
-      <span class="trail-len">${esc(it.length)}</span>
+      <span class="trail-len">${esc(it.length)}<span class="trail-state" data-trail="${esc(it.name)}"></span></span>
     </div></li>`;
 
   view.innerHTML = `
@@ -720,36 +966,29 @@ async function renderTrailMap(view) {
     </div>
 
 
-    <h2 class="map-part">2. Live Trail Status</h2>
-    <p class="map-part-note"><strong>Which trails are open today. Needs Wi-Fi.</strong> No download needed.</p>
+    <h2 class="map-part">2. Trailforks Map</h2>
+    <p class="map-part-note"><strong>Shows trail difficulty. Requires an internet connection.</strong> No download needed. For today's open trails, see the Trail List below.</p>
     <div class="map-switch" role="group" aria-label="Choose a live map">
       <button type="button" class="map-switch-btn" data-live="ski" aria-pressed="true">Ski trails</button>
       <button type="button" class="map-switch-btn" data-live="snowshoe" aria-pressed="false">Snowshoe trails</button>
     </div>
-    <div class="map-switch style-switch" role="group" aria-label="Color the trails by">
-      <button type="button" class="map-switch-btn" data-style="status" aria-pressed="false">Open/Closed</button>
-      <button type="button" class="map-switch-btn" data-style="difficulty" aria-pressed="true">Difficulty</button>
-    </div>
     <div class="live-map">
       <iframe width="100%" height="420" frameborder="0" allowfullscreen
-        title="Live Lapland Lake ski trail map from Trailforks"></iframe>
+        title="Lapland Lake ski trail map from Trailforks"></iframe>
     </div>
-    <ul class="status-legend" data-for="status" aria-label="What the live map colors mean" hidden>
-      <li><span class="swatch" style="background:#2e9d3f"></span>Open</li>
-      <li><span class="swatch" style="background:#d33a2c"></span>Closed</li>
-    </ul>
-    <ul class="status-legend" data-for="difficulty" aria-label="What the live map colors mean">
+    <ul class="status-legend" aria-label="What the map colors mean">
       <li><span class="sym sym-easiest" aria-hidden="true"></span>Easiest</li>
       <li><span class="sym sym-more-difficult" aria-hidden="true"></span>More Difficult</li>
       <li><span class="sym sym-most-difficult" aria-hidden="true"></span>Most Difficult</li>
     </ul>
-    <p class="live-open">Map blank? <a class="live-open-link" href="${esc(liveOpenUrl('ski', 'difficulty'))}" target="_blank" rel="noopener">Open the live trail map ${svg('ext')}</a></p>
+    <p class="live-open">Map blank? <a class="live-open-link" href="${esc(liveOpenUrl('ski'))}" target="_blank" rel="noopener">Open the Trailforks map ${svg('ext')}</a></p>
 
     <h2 class="map-part">3. Track Yourself on the Trails <span class="section-note">optional</span></h2>
     <p>Want a GPS dot on the trails? Download the free Trailforks app and save the Lapland Lake area while you're on Wi-Fi. Out on the trails, it shows where you are, even with no signal.</p>
     <a class="btn btn-secondary" href="https://www.trailforks.com/download" target="_blank" rel="noopener">Get the Trailforks app ${svg('ext')}</a>
 
     <h2 class="map-part">Trail List</h2>
+    <div class="open-from" role="status"></div>
 
     ${Object.keys(DIFFICULTY).map((d) => `
       <h2 class="list-head">${diffBadge(d)}</h2>
@@ -767,20 +1006,45 @@ async function renderTrailMap(view) {
       <ul class="trail-list">${data.routes.map((r) => `
         <li><div class="trail-row">
           <span class="trail-name">${esc(r.name)}${r.note ? `<small>${esc(r.note)}</small>` : ''}</span>
-          <span class="trail-len">${esc(r.length)}</span>
+          <span class="trail-len">${esc(r.length)}${/snowshoe/i.test(r.name) ? '<span class="trail-state" data-snow></span>' : ''}</span>
         </div></li>`).join('')}</ul>` : ''}
     ${data.footnote ? `<p class="meta">${esc(data.footnote)}</p>` : ''}`;
+
+  // ----- Open / Part open / Closed next to each trail, from the trail report -----
+  // Filled in on its own, so a slow connection never holds up the map. No signal: the saved report.
+  const STATES = { open: 'Open', part: 'Part open', closed: 'Closed' };
+  const showOpen = async () => {
+    const report = await loadContent('trail-report.json').catch(() => null);
+    const from = view.querySelector('.open-from');
+    if (!from) return; // the guest has moved to another screen
+    const read = readOpenTrails(report, data.trails);
+    const set = (el, state) => { el.textContent = STATES[state] || ''; el.className = `trail-state${state ? ` is-${state}` : ''}`; };
+    const rows = [...view.querySelectorAll('.trail-state[data-trail]')];
+    rows.forEach((el) => set(el, read.ski[el.dataset.trail]));
+    view.querySelectorAll('.trail-state[data-snow]').forEach((el) => set(el, read.snow));
+    const changed = new Date(report?.sourceChanged || report?.updated || NaN);
+    const when = isNaN(changed) ? '' : changed.toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const link = 'See today\'s <a href="#/trails">Trail Conditions report</a>';
+    const marked = rows.filter((el) => el.textContent).length;
+    from.innerHTML = marked
+      ? `<p>From the trail report, updated <strong>${esc(when)}</strong>.</p>
+         ${marked < rows.length ? `<p>Trail not marked? ${link}.</p>` : ''}
+         ${report.stale ? '<p class="notice">This report may be out of date. We\'ll show the newest one as soon as it\'s posted.</p>' : ''}`
+      : `<p><strong>${link}</strong></p>
+         ${when ? `<p class="meta">Newest report here: ${esc(when)}.</p>` : ''}`;
+  };
+  showOpen();
 
   // ----- Live map: Ski trails / Snowshoe trails -----
   const liveFrame = view.querySelector('.live-map iframe');
   // The Trailforks map sometimes doesn't load on the first try (slow or patchy signal).
   // Load it as soon as the page opens, and if it hasn't finished within a few
   // seconds, quietly try again (up to 3 tries), and again when the app is reopened.
-  let liveActivity = 'ski', liveStyle = 'difficulty', liveLoaded = false, liveTries = 0, liveTimer = null;
+  let liveActivity = 'ski', liveLoaded = false, liveTries = 0, liveTimer = null;
   const loadLive = () => {
     liveLoaded = false;
     clearTimeout(liveTimer);
-    liveFrame.src = liveMapUrl(liveActivity, liveStyle);
+    liveFrame.src = liveMapUrl(liveActivity);
     liveTimer = setTimeout(() => {
       if (!liveLoaded && liveTries < 3 && liveFrame.isConnected) { liveTries++; loadLive(); }
     }, 25000); // (a slow connection can take a while; restarting too soon only makes it slower)
@@ -789,23 +1053,19 @@ async function renderTrailMap(view) {
   loadLive(); // start right away, as soon as the Trail Maps page opens
   const onReturn = () => {
     if (!liveFrame.isConnected) { document.removeEventListener('visibilitychange', onReturn); return; }
+    if (document.visibilityState === 'visible') showOpen(); // the app may have been left open since yesterday
     if (document.visibilityState === 'visible' && liveFrame.src && !liveLoaded) { liveTries = 0; loadLive(); }
   };
   document.addEventListener('visibilitychange', onReturn);
-  // Ski trails / Snowshoe trails, and Open/Closed / Difficulty
   view.querySelectorAll('.map-switch').forEach((group) => group.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-live], [data-style]');
+    const btn = e.target.closest('[data-live]');
     if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
     group.querySelectorAll('.map-switch-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    if (btn.dataset.live) liveActivity = btn.dataset.live;
-    if (btn.dataset.style) {
-      liveStyle = btn.dataset.style;
-      view.querySelectorAll('.status-legend').forEach((l) => { l.hidden = l.dataset.for !== liveStyle; });
-    }
+    liveActivity = btn.dataset.live;
     liveTries = 0;
     loadLive();
-    view.querySelector('.live-open-link').href = liveOpenUrl(liveActivity, liveStyle);
-    liveFrame.title = `Live Lapland Lake ${liveActivity} trail map from Trailforks`;
+    view.querySelector('.live-open-link').href = liveOpenUrl(liveActivity);
+    liveFrame.title = `Lapland Lake ${liveActivity} trail map from Trailforks`;
   }));
 
   // ----- Zooming and panning -----

@@ -285,6 +285,7 @@ main a:not(.btn):not(.tile) { color: var(--link); font-weight: 600; }
 .place-icon { display: grid; place-items: center; width: 22px; height: 22px; color: #fff; font-size: calc(16 * var(--t)); line-height: 1; }
 .place-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .place-icon.small { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); flex: none; }
+.place-icon.small { font-size: 16px; } /* the P stays the size of its circle, like the other icons, when text is enlarged */
 
 .map-controls {
   display: flex;
@@ -367,7 +368,14 @@ main a:not(.btn):not(.tile) { color: var(--link); font-weight: 600; }
 button.trail-row { cursor: pointer; }
 .trail-name { flex: 1; min-width: 0; font-weight: 700; }
 .trail-name small { display: block; font-weight: 500; font-size: calc(15 * var(--t)); color: var(--ink-soft); }
-.trail-len { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.trail-len { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+/* Open / Part open / Closed, under the distance */
+.trail-state { display: block; width: fit-content; margin: 2px 0 0 auto; padding: 1px 8px; border-radius: 8px; font-size: calc(15 * var(--t)); }
+.trail-state:empty { display: none; }
+.trail-state.is-open { background: #dff3e6; color: #0a5c30; }
+.trail-state.is-part { background: var(--warn-bg); color: var(--warn-ink); }
+.trail-state.is-closed { background: #fbe4e1; color: #8f1d13; }
+.open-from p { margin: 0 0 8px; }
 
 /* Tip for Samsung Internet users (home screen) */
 .tip { position: relative; margin-top: 20px; padding-right: 56px; }
@@ -495,9 +503,6 @@ button.trail-row { cursor: pointer; }
 .map-switch-btn[aria-pressed="true"] { background: var(--brand); color: #fff; }
 .status-legend { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 10px 0 4px; padding: 0; font-size: calc(16 * var(--t)); }
 .status-legend li { display: flex; align-items: center; gap: 8px; }
-.status-legend .swatch { flex: none; width: 26px; height: 6px; border-radius: 3px; }
-.style-switch .map-switch-btn { min-height: 44px; font-size: calc(16 * var(--t)); }
-.status-legend[hidden] { display: none; }
 .status-legend .sym { flex: none; }
 .hours-line { margin: 16px 0 0; }
 .hours-check { margin: 4px 0 0; }
@@ -614,6 +619,8 @@ h1 + .map-part { margin-top: 8px; }
   .trail-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; }
   .trail-row > .sym, .trail-row > .place-icon { grid-row: 1 / span 2; }
   .trail-row > .trail-name, .trail-row > .trail-len { grid-column: 2; }
+  .trail-len { text-align: left; }
+  .trail-state { margin-left: 0; }
   .trail-row:not(:has(> .sym, > .place-icon)) { grid-template-columns: minmax(0, 1fr); }
   .trail-row:not(:has(> .sym, > .place-icon)) > * { grid-column: 1; }
 }

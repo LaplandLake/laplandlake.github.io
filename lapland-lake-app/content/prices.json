@@ -104,6 +104,45 @@
       ],
       "button": "See dates & book",
       "url": "https://fareharbor.com/embeds/book/laplandlake/items/421691/calendar/?full-items=yes"
+    },
+    {
+      "name": "Savor Winter",
+      "lastDay": "2027-01-09",
+      "price": "$30",
+      "details": [
+        "Ages 18+",
+        "Sat, Jan 9, 2027",
+        "Ski session 10am–noon, for beginner-level skiers and up",
+        "Snowshoe session 1–3pm",
+        "Trail pass and rentals separate"
+      ],
+      "button": "See dates & book",
+      "url": "https://fareharbor.com/embeds/book/laplandlake/items/771780/calendar/?full-items=yes"
+    },
+    {
+      "name": "Hills Clinic",
+      "lastDay": "2027-01-30",
+      "price": "$30",
+      "details": [
+        "Ages 18+",
+        "Sat, Jan 30, 2027 · 10am, 90 minutes",
+        "Classic skiing, for skiers who already know the basics",
+        "Trail pass and rentals separate"
+      ],
+      "button": "See dates & book",
+      "url": "https://fareharbor.com/embeds/book/laplandlake/items/771778/calendar/?full-items=yes"
+    },
+    {
+      "name": "Open Skate Clinic",
+      "lastDay": "2027-02-20",
+      "price": "$40",
+      "details": [
+        "Men and women 18+",
+        "Sat, Feb 20, 2027 · 1:30pm, two hours",
+        "Trail pass and rentals separate"
+      ],
+      "button": "See dates & book",
+      "url": "https://fareharbor.com/embeds/book/laplandlake/items/766379/calendar/?full-items=yes"
     }
   ],
   "rentalAges": "Adult 18+ · Youth 12–17 · Junior 11 and under",

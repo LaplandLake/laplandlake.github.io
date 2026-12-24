@@ -139,6 +139,11 @@
       "icon": "lodge"
     },
     {
+      "name": "Ski Patrol",
+      "icon": "patrol",
+      "description": "Near the tubing hill."
+    },
+    {
       "name": "Parking",
       "icon": "parking"
     },
@@ -147,14 +152,18 @@
       "icon": "cottage"
     },
     {
-      "name": "Giant Pine",
-      "icon": "rest",
-      "description": "Hanging seat rest station."
+      "name": "Tubing Hill",
+      "icon": "tube"
     },
     {
-      "name": "Large Pine",
+      "name": "Hanging Seat Rest Stations",
       "icon": "rest",
-      "description": "Hanging seat rest station."
+      "description": "On upper Karhu Polku, Sisu and Tunturi Loop."
+    },
+    {
+      "name": "Homestead Site",
+      "icon": "homestead",
+      "description": "Off Sisu."
     },
     {
       "name": "The Wall",
