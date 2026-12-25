@@ -1,18 +1,18 @@
 {
-  "updated": "2026-12-24T13:04:20.043Z",
+  "updated": "2026-12-25T13:59:19.399Z",
   "stale": false,
   "source": "https://laplandlake.com/trails-and-conditions/",
-  "reportDate": "December 24, 2026",
+  "reportDate": "December 25, 2026",
   "status": "Trails closed",
   "hours": "Normal Trail hours Weekends & Holidays 9am – 4:30pm & non-holiday Mon-Fri 10am- 4:30pm.",
   "stats": [
     {
       "label": "Daytime High",
-      "value": "57F"
+      "value": "30F"
     },
     {
       "label": "New Snow",
-      "value": ""
+      "value": "Coating"
     },
     {
       "label": "Total Km Open",
@@ -53,10 +53,10 @@
   ],
   "notes": [
     {
-      "text": "December 24 – Trails are closed today. As predicted, we have rain with temperature in the 50s. The natural snow cover that gave us three fun ski days is gone. Trails will be closed to day guests on December 25 for the Christmas holiday. We expect our areas of man-made snow to survive this round of rain, and if they do we will re-open with limited skiing as soon as conditions stabilize and we can groom. Good things in the weather forecast: potential snow Friday morning at the end of this storm, potential snow Monday, and favorable snowmaking temperatures starting Tuesday night. PJs inside out!"
+      "text": "December 25 – Trails are closed to day guests today. The Christmas Eve storm washed away all our natural snow, then ended with a light coating of fresh snow this morning. Our 500 foot section of man made base on Lake Trail is still there, with one small washout we can repair. We will re-open with skiing on this trail section as soon as conditions stabilize, with the extent of grooming to be determined. Current weather forecast calls for snow Sunday evening and Monday, followed by colder temperatures so we can resume snow making if needed. PJs inside out!"
     },
     {
-      "text": "Ski shop will be open by appointment today (please call ahead) and closed Friday."
+      "text": "Ski shop is closed today."
     },
     {
       "text": "Stats for the 2025-26 season: First ski day was November 30, last ski day was April 1. Total of 116 ski days, 103″ snow."
@@ -74,15 +74,10 @@
       "text": "Visit us on Facebook and Instragram for recent photos."
     }
   ],
-  "sourceChanged": "2026-12-24T13:00:23.000Z",
+  "sourceChanged": "2026-12-25T13:51:25.000Z",
   "lastProblem": {
     "kind": "checking-page",
-    "from": "2026-12-25T13:42:17.953Z",
-    "to": "2026-12-25T13:44:21.143Z"
-  },
-  "problem": {
-    "kind": "checking-page",
-    "since": "2026-12-25T13:57:33.637Z"
-  },
-  "failingSince": "2026-12-25T13:57:33.637Z"
+    "from": "2026-12-25T13:57:33.637Z",
+    "to": "2026-12-25T13:59:19.399Z"
+  }
 }
