@@ -84,12 +84,7 @@
   "sourceChanged": "2026-12-27T13:32:30.000Z",
   "lastProblem": {
     "kind": "checking-page",
-    "from": "2026-12-28T11:17:27.241Z",
-    "to": "2026-12-28T11:19:18.563Z"
-  },
-  "problem": {
-    "kind": "checking-page",
-    "since": "2026-12-28T11:47:30.053Z"
-  },
-  "failingSince": "2026-12-28T11:47:30.053Z"
+    "from": "2026-12-28T11:47:30.053Z",
+    "to": "2026-12-28T11:49:20.756Z"
+  }
 }
