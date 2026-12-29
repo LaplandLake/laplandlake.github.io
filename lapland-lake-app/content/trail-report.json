@@ -1,18 +1,18 @@
 {
-  "updated": "2026-12-28T12:49:16.993Z",
+  "updated": "2026-12-29T12:14:19.174Z",
   "stale": false,
   "source": "https://laplandlake.com/trails-and-conditions/",
-  "reportDate": "December 28, 2026",
+  "reportDate": "December 29, 2026",
   "status": "Trails closed",
   "hours": "Normal Trail hours Weekends & Holidays 9am – 4:30pm & non-holiday Mon-Fri 10am- 4:30pm.",
   "stats": [
     {
       "label": "Daytime High",
-      "value": "38F"
+      "value": "34F"
     },
     {
       "label": "New Snow",
-      "value": "Today?"
+      "value": "Coating"
     },
     {
       "label": "Total Km Open",
@@ -53,7 +53,7 @@
   ],
   "notes": [
     {
-      "text": "December 28 – Trails are closed to day visitors today. Forecast for today looks like a mix of snow and rain, and maybe some more wind. We are hoping for mostly snow. Best case it will be wet snow, and we need the option to leave it untouched until it can dry and stabilize with colder temperatures."
+      "text": "December 29 – Trails are closed to day visitors today. The storm yesterday was mostly rain for us, ending with a light and variable coating of snow this morning. In the weather forecast, we see a chance of snow tonight followed by several nights with good snow making temperatures. One way or another, we hope to open some terrain to day visitors soon. PJs inside out."
     },
     {
       "text": "Our Early Season Sale is extended. The ski shop will be open today by appointment please call ahead."
@@ -74,7 +74,7 @@
       "text": "Visit us on Facebook and Instragram for recent photos."
     }
   ],
-  "sourceChanged": "2026-12-28T12:48:47.000Z",
+  "sourceChanged": "2026-12-29T12:12:42.000Z",
   "lastProblem": {
     "kind": "checking-page",
     "from": "2026-12-29T11:52:22.971Z",
