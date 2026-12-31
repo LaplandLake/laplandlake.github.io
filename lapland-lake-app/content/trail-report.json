@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-30T13:54:19.017Z",
-  "stale": true,
+  "stale": false,
   "source": "https://laplandlake.com/trails-and-conditions/",
   "reportDate": "December 30, 2026",
   "status": "Trails closed",
@@ -77,12 +77,7 @@
   "sourceChanged": "2026-12-30T13:52:35.000Z",
   "lastProblem": {
     "kind": "checking-page",
-    "from": "2026-12-30T19:02:37.023Z",
-    "to": "2026-12-30T19:29:20.991Z"
-  },
-  "problem": {
-    "kind": "checking-page",
-    "since": "2026-12-31T10:22:20.489Z"
-  },
-  "failingSince": "2026-12-31T10:22:20.489Z"
+    "from": "2026-12-31T10:22:20.489Z",
+    "to": "2026-12-31T11:09:16.854Z"
+  }
 }
