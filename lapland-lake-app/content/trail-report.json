@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-31T16:29:17.853Z",
+  "updated": "2027-01-01T13:39:16.426Z",
   "stale": false,
   "source": "https://laplandlake.com/trails-and-conditions/",
-  "reportDate": "December 31, 2026",
-  "status": "Trails closed",
+  "reportDate": "January 1, 2027",
+  "status": "Trails open 10AM – 4:30PM",
   "hours": "Normal Trail hours Weekends & Holidays 9am – 4:30pm & non-holiday Mon-Fri 10am- 4:30pm.",
   "stats": [
     {
       "label": "Daytime High",
-      "value": "36F"
+      "value": "35F"
     },
     {
       "label": "New Snow",
@@ -24,15 +24,15 @@
     },
     {
       "label": "Km XC Groomed",
-      "value": "see below"
+      "value": "0.2K"
     },
     {
       "label": "Surface",
-      "value": ""
+      "value": "machine groomed"
     },
     {
       "label": "Km Trackset",
-      "value": "see below"
+      "value": "0"
     },
     {
       "label": "Snowfall This Season",
@@ -40,11 +40,11 @@
     },
     {
       "label": "Km Skate Lanes",
-      "value": "see below"
+      "value": "0.2K"
     },
     {
       "label": "Total Days Open",
-      "value": "5"
+      "value": "6"
     },
     {
       "label": "Km Snowshoe",
@@ -53,10 +53,10 @@
   ],
   "notes": [
     {
-      "text": "December 31 – Trails are closed to day visitors today. No natural snow right now, but nights are cold and we are making progress with snow-making. We have a few hundred feet of Lake Trail groomed for our lodging guests today. If things go according to plan, we will have around a third of Lake Trail groomed tomorrow with artificial snow and will open to day visitors. Check back in the morning. PJs inside out."
+      "text": "January 1 – Happy New Year! We are reopening today with limited skiing. We have no natural snow cover, but our snow making and grooming team has been making use of these cold nights. We are skiing on man made snow on the first third of Lake Trail, the distance is between two and three tenths of a kilometer. Snowcat groomed corduroy, no classic tracks. Season pass holders – start the new year with a few short laps at Lapland Lake! Other day visitors – we are open for you today, but please call first to make sure you understand what we have to offer today. Snowshoe trails open for winter hiking. Lake and pond ice are not safe. No food service today."
     },
     {
-      "text": "Our Early Season Sale is extended. The ski shop will be open today by appointment please call ahead."
+      "text": "Our Early Season Sale is extended. The ski shop will be open today 10AM – 4PM"
     },
     {
       "text": "Stats for the 2025-26 season: First ski day was November 30, last ski day was April 1. Total of 116 ski days, 103″ snow."
@@ -74,7 +74,7 @@
       "text": "Visit us on Facebook and Instragram for recent photos."
     }
   ],
-  "sourceChanged": "2026-12-31T16:25:48.000Z",
+  "sourceChanged": "2027-01-01T13:34:49.000Z",
   "lastProblem": {
     "kind": "checking-page",
     "from": "2027-01-01T11:42:13.592Z",
