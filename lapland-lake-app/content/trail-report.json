@@ -77,12 +77,7 @@
   "sourceChanged": "2027-01-01T13:34:49.000Z",
   "lastProblem": {
     "kind": "checking-page",
-    "from": "2027-01-01T15:12:34.767Z",
-    "to": "2027-01-01T15:14:14.264Z"
-  },
-  "problem": {
-    "kind": "checking-page",
-    "since": "2027-01-01T15:42:27.642Z"
-  },
-  "failingSince": "2027-01-01T15:42:27.642Z"
+    "from": "2027-01-01T15:42:27.642Z",
+    "to": "2027-01-01T15:44:16.306Z"
+  }
 }
